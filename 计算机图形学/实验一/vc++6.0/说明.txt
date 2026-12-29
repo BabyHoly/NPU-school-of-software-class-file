@@ -1,0 +1,3 @@
+执行文件在：\Common\MSDev98\Bin\MSDEV.exe
+
+链接库缺少："动态链接库" 文件夹下的所有文件复制到 C:\Windows\System32 和 C:\Windows\SysWOW64 文件夹下
