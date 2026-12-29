@@ -1,0 +1,5 @@
+eclipse.preferences.version=1
+encoding//src/ssd8/socket/http=GBK
+encoding//src/ssd8/socket/http/Handler.java=UTF-8
+encoding//src/ssd8/socket/http/HttpClient.java=UTF-8
+encoding//src/ssd8/socket/http/HttpServer.java=UTF-8
