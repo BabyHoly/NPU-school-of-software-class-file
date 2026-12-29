@@ -1,0 +1,48 @@
+# depslib dependency file v1.0
+1669885154 source:d:\temp\stumngsystemchp10\main.c
+	<stdio.h>
+	"menu.h"
+
+1670034160 d:\temp\stumngsystemchp10\menu.h
+	"stulist.h"
+
+1670032962 d:\temp\stumngsystemchp10\stulist.h
+
+1670038220 source:d:\temp\stumngsystemchp10\stumng.c
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+	<memory.h>
+	"message.h"
+	"stulist.h"
+	"stumng.h"
+	"studb.h"
+	"menu.h"
+
+1670036911 d:\temp\stumngsystemchp10\message.h
+
+1670037262 d:\temp\stumngsystemchp10\stumng.h
+
+1670032962 source:d:\temp\stumngsystemchp10\stulist.c
+	<stdlib.h>
+	<string.h>
+	"stulist.h"
+
+1670037699 source:d:\temp\stumngsystemchp10\menu.c
+	<stdlib.h>
+	<stdio.h>
+	<conio.h>
+	"menu.h"
+	"message.h"
+	"stumng.h"
+
+1670043713 source:d:\temp\stumngsystemchp10\studb.c
+	<stdlib.h>
+	<stdio.h>
+	<string.h>
+	"stulist.h"
+	"studb.h"
+	"menu.h"
+
+1670043221 d:\temp\stumngsystemchp10\studb.h
+

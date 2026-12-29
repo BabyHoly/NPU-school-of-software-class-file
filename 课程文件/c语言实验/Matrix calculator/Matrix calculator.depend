@@ -1,0 +1,6 @@
+# depslib dependency file v1.0
+1668760005 source:i:\lv\matrix calculator\main.c
+	<stdio.h>
+	<stdlib.h>
+	<math.h>
+
