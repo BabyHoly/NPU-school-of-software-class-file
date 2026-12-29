@@ -1,0 +1,60 @@
+<html>
+<body>
+<pre>
+<h1>Build Log</h1>
+<h3>
+--------------------Configuration: lab - Win32 Debug--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\15401\AppData\Local\Temp\RSP46EE.tmp" with contents
+[
+/nologo /MDd /W3 /Gm /GX /ZI /Od /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_AFXDLL" /D "_MBCS" /Fp"Debug/lab.pch" /Yu"stdafx.h" /Fo"Debug/" /Fd"Debug/" /FD /GZ /c 
+"E:\课程\计算机图形学\实验一\vc++6.0\VC6.0green\VC6.0green\MyProjects\lab\labView.cpp"
+]
+Creating command line "cl.exe @C:\Users\15401\AppData\Local\Temp\RSP46EE.tmp" 
+Creating temporary file "C:\Users\15401\AppData\Local\Temp\RSP46EF.tmp" with contents
+[
+/nologo /subsystem:windows /incremental:yes /pdb:"Debug/lab.pdb" /debug /machine:I386 /out:"Debug/lab.exe" /pdbtype:sept 
+".\Debug\ChildFrm.obj"
+".\Debug\lab.obj"
+".\Debug\labDoc.obj"
+".\Debug\labView.obj"
+".\Debug\MainFrm.obj"
+".\Debug\StdAfx.obj"
+".\Debug\lab.res"
+]
+Creating command line "link.exe @C:\Users\15401\AppData\Local\Temp\RSP46EF.tmp"
+<h3>Output Window</h3>
+Compiling...
+labView.cpp
+E:\课程\计算机图形学\实验一\vc++6.0\VC6.0green\VC6.0green\MyProjects\lab\labView.cpp(65) : error C2065: 'kuang' : undeclared identifier
+E:\课程\计算机图形学\实验一\vc++6.0\VC6.0green\VC6.0green\MyProjects\lab\labView.cpp(72) : error C2065: 'rpaoCount' : undeclared identifier
+E:\课程\计算机图形学\实验一\vc++6.0\VC6.0green\VC6.0green\MyProjects\lab\labView.cpp(74) : error C2065: 'showr' : undeclared identifier
+E:\课程\计算机图形学\实验一\vc++6.0\VC6.0green\VC6.0green\MyProjects\lab\labView.cpp(74) : error C2109: subscript requires array or pointer type
+E:\课程\计算机图形学\实验一\vc++6.0\VC6.0green\VC6.0green\MyProjects\lab\labView.cpp(74) : warning C4805: '==' : unsafe mix of type 'int' and type 'const bool' in operation
+E:\课程\计算机图形学\实验一\vc++6.0\VC6.0green\VC6.0green\MyProjects\lab\labView.cpp(75) : error C2065: 'rpao' : undeclared identifier
+E:\课程\计算机图形学\实验一\vc++6.0\VC6.0green\VC6.0green\MyProjects\lab\labView.cpp(75) : error C2109: subscript requires array or pointer type
+E:\课程\计算机图形学\实验一\vc++6.0\VC6.0green\VC6.0green\MyProjects\lab\labView.cpp(75) : error C2664: 'int __thiscall CDC::Ellipse(const struct tagRECT *)' : cannot convert parameter 1 from 'int' to 'const struct tagRECT *'
+        Conversion from integral type to pointer type requires reinterpret_cast, C-style cast or function-style cast
+E:\课程\计算机图形学\实验一\vc++6.0\VC6.0green\VC6.0green\MyProjects\lab\labView.cpp(83) : error C2065: 'gpaoCount' : undeclared identifier
+E:\课程\计算机图形学\实验一\vc++6.0\VC6.0green\VC6.0green\MyProjects\lab\labView.cpp(85) : error C2065: 'showg' : undeclared identifier
+E:\课程\计算机图形学\实验一\vc++6.0\VC6.0green\VC6.0green\MyProjects\lab\labView.cpp(85) : error C2109: subscript requires array or pointer type
+E:\课程\计算机图形学\实验一\vc++6.0\VC6.0green\VC6.0green\MyProjects\lab\labView.cpp(85) : warning C4805: '==' : unsafe mix of type 'int' and type 'const bool' in operation
+E:\课程\计算机图形学\实验一\vc++6.0\VC6.0green\VC6.0green\MyProjects\lab\labView.cpp(86) : error C2065: 'gpao' : undeclared identifier
+E:\课程\计算机图形学\实验一\vc++6.0\VC6.0green\VC6.0green\MyProjects\lab\labView.cpp(86) : error C2109: subscript requires array or pointer type
+E:\课程\计算机图形学\实验一\vc++6.0\VC6.0green\VC6.0green\MyProjects\lab\labView.cpp(86) : error C2664: 'int __thiscall CDC::Ellipse(const struct tagRECT *)' : cannot convert parameter 1 from 'int' to 'const struct tagRECT *'
+        Conversion from integral type to pointer type requires reinterpret_cast, C-style cast or function-style cast
+E:\课程\计算机图形学\实验一\vc++6.0\VC6.0green\VC6.0green\MyProjects\lab\labView.cpp(91) : error C2065: 'rectClient' : undeclared identifier
+E:\课程\计算机图形学\实验一\vc++6.0\VC6.0green\VC6.0green\MyProjects\lab\labView.cpp(91) : error C2228: left of '.left' must have class/struct/union type
+E:\课程\计算机图形学\实验一\vc++6.0\VC6.0green\VC6.0green\MyProjects\lab\labView.cpp(91) : error C2228: left of '.top' must have class/struct/union type
+E:\课程\计算机图形学\实验一\vc++6.0\VC6.0green\VC6.0green\MyProjects\lab\labView.cpp(94) : error C2228: left of '.left' must have class/struct/union type
+E:\课程\计算机图形学\实验一\vc++6.0\VC6.0green\VC6.0green\MyProjects\lab\labView.cpp(94) : error C2228: left of '.top' must have class/struct/union type
+执行 cl.exe 时出错.
+
+
+
+<h3>Results</h3>
+lab.exe - 1 error(s), 0 warning(s)
+</pre>
+</body>
+</html>

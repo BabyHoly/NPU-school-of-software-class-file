@@ -1,0 +1,1 @@
+在程序中加入#include <GL/gl.h>后出现WINGDIAPI的错误，在前面加上#include <windows.h>就好了。
