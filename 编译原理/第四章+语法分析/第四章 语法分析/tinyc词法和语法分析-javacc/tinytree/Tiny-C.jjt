@@ -1,0 +1,332 @@
+/*author:machunyan*/
+
+/*import java.io.*;*/
+
+options {
+  MULTI=true;
+  NODE_DEFAULT_VOID=true;
+}
+PARSER_BEGIN(Tiny)
+
+class Tiny {
+  public static void main(String args[]) throws ParseException,FileNotFoundException{
+    System.out.println("Reading from file");
+    Tiny tiny = new Tiny(new BufferedReader(new FileReader("tiny.txt")));
+    System.out.println("after Reading ");		
+    ASTTreeNode programeTree =tiny.program(); 
+    programeTree.dump("");
+    System.out.println("Thank you");  
+  }
+}
+
+PARSER_END(Tiny)
+
+
+/*词法规则
+if then else end repeat until read write 
++ - * / < = ( ) ; :=
+ID = letter letter* 
+NUM = digit digit*  letter = a|..|z|A|..|Z  digit = 0|..|9 
+*/
+
+SKIP :
+{
+  " "
+| "\t"
+|"\r\n"
+|"\n"
+|"\r" 
+}
+
+TOKEN :{
+
+ < IF: "if" > 
+| < THEN: "then" > 
+| < ELSE: "else" > 
+| < END: "end" > 
+| < REPEAT: "repeat" > 
+| < UNTIL: "until" > 
+| <READ: "read">
+| <WRITE: "write">
+| <PLUS: "+">
+| <MINUS: "-">
+| <MUL: "*">
+| <DIV: "/">
+| <LT: "<">
+| <ASSIGN: ":=">
+| < LPAREN: "(" >
+| < RPAREN: ")" >
+|< SEMICOLON: ";" >
+|<id: <letter>(<letter>)* > 
+|<number:<digit>(<digit>)* >
+|<#letter:["a"-"z"]|["A"-"Z"]>
+|<#digit: ["0"-"9"] > 
+}
+
+/*语法规则*/
+/*program stmt-sequence */
+ASTTreeNode program():
+{
+	ASTTreeNode node;
+}
+{
+	
+	node=stmtSequence() 
+	{
+		return node;
+		System.out.println("parse success");
+	}
+	<EOF>
+}
+
+/*stmt-sequence ->statement{ ；statement }    */
+ASTTreeNode stmtSequence():
+{
+	ASTTreeNode node;	
+	ASTTreeNode root;
+	ASTTreeNode nextNode;	
+}
+{
+	(node = statement()){
+		
+		root = node;
+	}
+	(LOOKAHEAD(1)";" nextNode=statement(){		
+			node.setSibling(nextNode);
+			node = nextNode;	
+		}	
+		
+        )* 
+	{ return root;
+	}
+}
+
+/*statement if-stmt | repeat-stmt | assign-stmt | read-stmt | write-stmt*/
+ASTTreeNode statement():
+{
+	ASTTreeNode node;
+}
+{
+	(LOOKAHEAD(1) node = ifStmt()| node=repeatStmt() | node=assignStmt()| node=readStmt() |node=writeStmt())
+	
+	{
+		return node;
+	}
+	
+}
+
+/*if-stmt ->if exp then stmt-sequence [ else stmt-squence ] end      */
+
+ASTTreeNode ifStmt()#TreeNode:
+{
+	ASTTreeNode boolNode;
+	ASTTreeNode thenNode;
+	ASTTreeNode elseNode;
+}
+{
+	"if"{		
+		jjtThis.setStmtKind("IfK");
+	} 
+	boolNode=exp(){
+	jjtThis.setFirstChild(boolNode);
+	}	
+	"then" thenNode=stmtSequence(){
+		jjtThis.setSecondChild(thenNode);
+	}
+	
+	[LOOKAHEAD(1) "else" elseNode=stmtSequence(){
+		jjtThis.setThirdChild(elseNode);
+	}] "end"
+	
+	{return jjtThis;
+	}
+}
+
+/*repeat-stmt-> repeat stmt-sequence until exp*/
+
+ASTTreeNode repeatStmt()#TreeNode:{
+
+	ASTTreeNode repeatBody;
+	ASTTreeNode untilExp;	
+}
+{
+	"repeat" {
+		 jjtThis.setStmtKind("RepeatK");		
+	}
+	repeatBody=stmtSequence(){
+		
+		jjtThis.setSecondChild(repeatBody);
+		
+	}
+	"until" untilExp=exp(){
+	
+		jjtThis.setFirstChild(untilExp);
+	} 
+	{
+		return jjtThis;
+	}
+}
+
+/*assign-stmt ->identifier := exp              */
+
+ASTTreeNode assignStmt()#TreeNode:{
+
+	ASTTreeNode expNode;
+	Token token;
+}
+{
+	token =<id> {
+		
+		jjtThis.setStmtKind("AssignK");
+		jjtThis.setName(token.image);
+	}":=" 
+	expNode=exp(){
+		
+		jjtThis.setFirstChild(expNode);
+	}
+	{
+		return jjtThis;
+	}
+	
+}
+/*read-stmt-> read identifier           */
+ASTTreeNode readStmt()#TreeNode:{
+	Token token;
+}
+{
+	"read" token=<id>{
+		
+		jjtThis.setStmtKind("ReadK");
+		jjtThis.setName(token.image);
+		return jjtThis;
+	
+	}
+}
+/*write-stmt-> write exp                      */
+ASTTreeNode writeStmt()#TreeNode:{
+	ASTTreeNode expNode;
+}
+{
+	("write"){
+		jjtThis.setStmtKind("WriteK");
+		
+	}expNode=exp(){
+		jjtThis.setFirstChild(expNode);
+	}
+	{
+		return jjtThis;	
+	}
+}
+
+/*exp ->simple-exp [ comparison-op simple-exp ]     */
+ASTTreeNode exp()#TreeNode:{
+	ASTTreeNode leftOper;
+	ASTTreeNode rightOper;
+	ASTTreeNode op;
+	Token token;
+}
+{
+	leftOper=simpleExp(){
+		
+		op=leftOper;
+	}[LOOKAHEAD(1)(token="<"|token="="){
+		
+		jjtThis.setOpKind(token.image);
+		op=jjtThis;
+	} rightOper=simpleExp(){
+		
+		op.setFirstChild(leftOper);
+		op.setSecondChild(rightOper);
+	}]
+	{
+		return op;
+	}
+}
+
+
+/*      simple-exp ->term { addop term } */          
+ASTTreeNode simpleExp():{
+	ASTTreeNode term;
+	ASTTreeNode nextTerm;
+	ASTTreeNode op;
+}
+{
+	term =term()
+	((op=addop() nextTerm=term()){
+		op.setFirstChild(term);
+		op.setSecondChild(nextTerm);
+		term=op;
+	} )*
+	
+	{
+		return term;
+	}
+}
+
+/*   addop->("+"|"-")       */
+ASTTreeNode addop()#TreeNode:{
+	
+	Token token;
+}
+{
+	(LOOKAHEAD(1) token=<PLUS>|token=<MINUS>){
+		
+		jjtThis.setOpKind(token.image);	
+	}	
+	{
+		return jjtThis; 
+	}
+}
+
+/*     term-> factor { mulop factor }  */   
+ASTTreeNode term():{
+	ASTTreeNode factor;
+	ASTTreeNode nextFactor;
+	ASTTreeNode op;
+}
+
+{
+	factor=factor()
+	(( op=mulop() nextFactor=factor()){
+	
+			op.setFirstChild(factor);
+			op.setSecondChild(nextFactor);
+			factor=op;
+	})*
+	{
+		return factor;
+	}
+}
+
+
+/*   mulop->("*"|"/")       */
+ASTTreeNode mulop()#TreeNode:{
+	
+	Token token;
+}
+{	
+	(LOOKAHEAD(1) token=<MUL>|token=<DIV>){
+		
+		jjtThis.setOpKind(token.image);	
+	}	
+	{
+		return jjtThis; 
+	}
+}
+
+/*    factor -->( exp ) | number |identifier         */
+ASTTreeNode factor()#TreeNode:{
+	Token token;
+	ASTTreeNode node;	
+}
+{
+	("("node=exp()")"){
+		return node;
+	}|((token=<number>|token=<id>)){
+		
+		jjtThis.setName(token.image);		
+	}
+	{
+		return jjtThis;	
+	}
+}

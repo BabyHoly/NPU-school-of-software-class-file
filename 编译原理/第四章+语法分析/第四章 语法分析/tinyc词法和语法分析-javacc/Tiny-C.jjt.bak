@@ -1,0 +1,179 @@
+/*author:machunyan*/
+
+options {
+  MULTI=true;  
+  NODE_DEFAULT_VOID=true;
+}
+
+PARSER_BEGIN(Tiny)
+
+class Tiny {
+  public static void main(String args[]) {
+    System.out.println("Reading from standard input...");
+    Tiny tiny = new Tiny(System.in);
+    Tiny.programme;   
+  }
+}
+
+PARSER_END(Tiny)
+
+
+/*词法规则
+if then else end repeat until read write 
++ - * / < = ( ) ; :=
+ID = letter letter* 
+NUM = digit digit*  letter = a|..|z|A|..|Z  digit = 0|..|9 
+*/
+
+SKIP :
+{
+  " "
+| "\t"
+| "\n"
+| "\r"
+|"\r\n"
+}
+
+TOKEN : 
+{
+ <id: <letter><letter>* > 
+|<number:<digit><digit>* >
+|<#letter:["a"-"z"]|["A"-"Z"]>
+|<#digit: ["0"-"9"] > 
+| < IF: "if" > 
+| < THEN: "then" > 
+| < ELSE: "else" > 
+| < END: "end" > 
+| < REPEAT: "repeat" > 
+| < UNTIL: "until" > 
+| <READ: "read">
+| <WRITE: "write">
+| <PLUS: "+">
+| <MINUS: "-">
+| <MUL: "*">
+| <DIV: "/">
+| <LT: "<">
+| <ASSIGN: ":=">
+| < LPAREN: "(" >
+| < RPAREN: ")" >
+|< SEMICOLON: ";" >
+}
+
+/*语法规则*/
+/*program stmt-sequence*/
+void program():{}
+{
+	stmtsequence()
+}
+
+/*stmt-sequence statement{ ；statement }*/
+void stmtSequence():{}
+{
+	statement()(";"statement)*
+}
+
+/*statement if-stmt | repeat-stmt | assign-stmt | read-stmt | write-stmt*/
+void stmtSequence():{}
+{
+	ifStmt()| repeatStmt() | assignStmt()| readStmt() |writeStmt()
+}
+
+/*if-stmt if exp then stmt-sequence [ else stmt-squence ] end*/
+
+void ifStmt(){}
+{
+	"if" exp() "then" stmtSequence() [LOOKAHEAD(1) "else" stmSquence] "end"
+}
+
+/*repeat-stmt repeat stmt-sequence until exp*/
+
+void repeatStmt(){}
+{
+	"repeat" stmtSequence()"until" exp()
+}
+
+/*assign-stmt identifier := exp*/
+
+void assignStmt(){}
+{
+	<id> ":=" exp();
+	
+}
+
+/*read-stmt read identifier*/
+void readStmt(){}
+{
+	"read"<id>
+}
+/*write-stmt write exp*/
+void writeStmt(){}
+{
+	"write"exp()
+}
+
+/*exp simple-exp [ comparison-op simple-exp ]*/
+void exp(){}
+{
+	simpleExp()[LOOKAHEAD(1) ("<"|"=") simpleExp()]
+}
+
+/*simple-exp term { addop term }*/
+void simpleExp(){}
+{
+	term()(LOOKAHEAD(1)("+"|"-")term())*
+}
+
+/*term factor { mulop factor }*/
+void term(){}
+{
+	factor(("*"|"/")factor())*
+}
+mulop    | /
+factor ( exp ) | number |identifier
+
+ASTStart Start() #Start : {}
+{
+  Expression() ";"
+  { return jjtThis; }
+}
+
+
+void Expression() : {}
+{
+  AdditiveExpression()
+}
+
+void AdditiveExpression() : {}
+{
+  (
+    MultiplicativeExpression() ( ( "+" | "-" ) MultiplicativeExpression() )*
+  ) #Add(>1)
+}
+
+void MultiplicativeExpression() : {}
+{
+  (
+    UnaryExpression() ( ( "*" | "/" | "%" ) UnaryExpression() )*
+  ) #Mult(>1)
+}
+
+void UnaryExpression() : {}
+{
+  "(" Expression() ")" | Identifier() | Integer()
+}
+
+void Identifier() #MyOtherID :
+{
+  Token t;
+}
+{
+  t=<IDENTIFIER>
+  {
+    jjtThis.setName(t.image);
+  }
+}
+
+void Integer() #Integer : {}
+{
+  <INTEGER_LITERAL>
+}

@@ -1,0 +1,217 @@
+windows系统调用函数的方法有3种:
+__stdcall , __cdecl ,PASCAL
+前两种是从右向左传递参数,最后一种是从左向右传递参数.  
+
+PASCAL的惯例是参数从左向右压入堆栈，
+堆占的指针的还原可由被掉用的程序本身来负责，
+这样还原堆栈指针的代码在被调用的函数中，
+此代码（还原指针）只有一份。而C的惯例是参数入栈是从右向左，
+堆占的指针的还原可由调用的程序本身来负责  
+    
+__stdcall是windows系统调用API的标准方式 
+__cdecl是ANSI-C的标准调用方式 
+  
+
+    __stdcall和__cdecl是有一些区别的:
+
+    1.__stdcall是由被调用函数恢复ebp和esp指针,在这个例子中是 f_stcall()
+
+    2.__cdecl是由调用函数恢复ebp和esp指针,在这个例子中是 f_cdecl()
+
+   ======================================================
+ #include "stdio.h"
+
+ void __stdcall f_stdcall(int a,int b)
+ {
+	int c;
+	c=a+b;
+ }
+
+ void  f_cdeclr(int a, int b)
+ {
+	int c;
+	c=a+b;
+      
+ }
+
+   main()
+     {
+	int left =1,right =2;
+	f_stdcall(left,right);
+	f_cdeclr(left,right);
+	printf("%d,%d",1,2);
+      }
+===
+=====================================================================
+
+1:    #include "stdio.h"
+2:
+=====================================================================
+                f_stdcall()函数的反汇编
+=====================================================================
+3:    void __stdcall f_stdcall(int a,int b)
+4:    {
+004012F0   push        ebp //保存父函数的基址main.ebp
+004012F1   mov         ebp,esp//开辟运行栈 f_stdcall.ebp
+004012F3   sub         esp,44h	//40h保留,int c 有4h
+004012F6   push        ebx      //初始化44h空间,循环11次
+004012F7   push        esi
+004012F8   push        edi
+004012F9   lea         edi,[ebp-44h]
+004012FC   mov         ecx,11h
+00401301   mov         eax,0CCCCCCCCh
+00401306   rep stos    dword ptr [edi]
+5:        int c;
+6:        c=a+b;
+00401308   mov         eax,dword ptr [ebp+8]  //取得参数a,                                       //+8的原因在上面说过
+0040130B   add         eax,dword ptr [ebp+0Ch]	//取得参数b
+0040130E   mov         dword ptr [ebp-4],eax//保存在c
+7:    }
+00401311   pop         edi
+00401312   pop         esi
+00401313   pop         ebx
+00401314   mov         esp,ebp
+00401316   pop         ebp		//恢复main.ebp
+00401317   ret         8		//[ebp-8]-8
+
+=====================================================================
+              f_cdecl()函数的反汇编
+=====================================================================
+8:
+9:    void  f_cdeclr(int a, int b)
+10:   {
+00401070   push     ebp	//保存main.ebp的基址
+00401071   mov      ebp,esp	//取得运行栈基址f_cdecl.ebp
+00401073   sub       esp,44h	//开辟44H的运行栈空间,
+00401076   push     ebx //下面的代码用于初始化        
+00401077   push     esi  //变址寄存器,用于存放存储单元在段内的偏移量
+00401078   push     edi
+00401079   lea      edi,[ebp-44h]	//[ebp-44h]=esp
+0040107C   mov      ecx,11h
+00401081   mov      eax,0CCCCCCCCh
+00401086   rep stos    dword ptr [edi]
+11:       int c;
+12:       c=a+b;
+00401088   mov         eax,dword ptr [ebp+8]	//取得a
+0040108B   add         eax,dword ptr [ebp+0Ch]	//取得b
+0040108E   mov         dword ptr [ebp-4],eax	//保存在c
+13:   }
+00401091   pop         edi
+00401092   pop         esi
+00401093   pop         ebx
+00401094   mov         esp,ebp
+00401096   pop         ebp	//恢复基址
+00401097   ret		//返回  [ebp-8]
+
+===================================================================================
+               main()函数的反汇编
+===================================================================================
+
+
+14:
+15:   main()
+16:   {
+00401320   push        ebp	//保存堆栈基址(cmd.exe的调用入口)
+00401321   mov         ebp,esp	//开辟运行栈
+00401323   sub         esp,48h	//40H的保留和int left,int //right 8H字节
+00401326   push        ebx	//初始化48H的空间,循环12次
+00401327   push        esi
+00401328   push        edi
+00401329   lea         edi,[ebp-48h]
+0040132C   mov         ecx,12h
+00401331   mov         eax,0CCCCCCCCh
+00401336   rep stos    dword ptr [edi]
+17:       int left =1,right =2;
+00401338   mov         dword ptr [ebp-4],1	//[ebp-4]=left   [ebp-8]=right
+0040133F   mov         dword ptr [ebp-8],2
+18:       f_stdcall(left,right);
+00401346   mov         eax,dword ptr [ebp-8]
+00401349   push        eax		//压入right
+0040134A   mov         ecx,dword ptr [ebp-4]
+0040134D   push        ecx			//压入left
+0040134E   call        @ILT+15(_f_stdcall@8) (00401014)
+
+19:       f_cdeclr(left,right);			//调用__cdecl
+00401353   mov         edx,dword ptr [ebp-8]	//压入right
+00401356   push        edx
+00401357   mov         eax,dword ptr [ebp-4]	//压入left
+0040135A   push        eax
+0040135B   call        @ILT+10(_f_cdeclr) (0040100f)
+
+00401360   add         esp,8	
+
+20:       printf("%d,%d",1,2);
+004010F3   push        2	//压入2
+004010F5   push        1	//压入1
+004010F7   push        offset string "%d,%d" (0042001c)	
+  
+004010FC   call        printf (00401130)
+00401101   add         esp,0Ch	   
+21:   }
+00401104   pop         edi
+00401105   pop         esi
+00401106   pop         ebx
+00401107   add         esp,48h	//main清空自己的空间,调整堆栈
+0040110A   cmp         ebp,esp
+0040110C   call        __chkesp (004011b0)
+00401111   mov         esp,ebp
+00401113   pop         ebp
+00401114   ret
+===========================================================================================
+printf:
+00401130   push        ebp
+00401131   mov         ebp,esp
+00401133   sub         esp,0Ch	//12字节,1,2,和"%d,%d"的地址
+00401136   push        ebx
+00401137   push        esi
+00401138   push        edi
+00401139   lea         eax,[ebp+0Ch] //[ebp+0Ch]放的是"%d,%d"的地址
+0040113C   mov         dword ptr [arglist],eax  //取得参数列表
+			//下面的代码是分析参数列表的
+0040113F   cmp         dword ptr [format],0
+00401143   jne         printf+33h (00401163)
+00401145   push        offset string "format != NULL" (00420030)
+0040114A   push        0
+0040114C   push        36h
+0040114E   push        offset string "printf.c" (00420024)
+00401153   push        2
+00401155   call        _CrtDbgReport (004026a0)
+0040115A   add         esp,14h
+0040115D   cmp         eax,1
+00401160   jne         printf+33h (00401163)
+00401162   int         3
+00401163   xor         ecx,ecx
+00401165   test        ecx,ecx
+00401167   jne         printf+0Fh (0040113f)
+00401169   push        offset __iob+20h (00422a60)
+0040116E   call        _stbuf (00401380)
+00401173   add         esp,4
+00401176   mov         dword ptr [buffing],eax
+00401179   mov         edx,dword ptr [arglist]
+0040117C   push        edx
+0040117D   mov         eax,dword ptr [format]
+00401180   push        eax
+00401181   push        offset __iob+20h (00422a60)
+00401186   call        _output (004015a0)	
+                      //这里最后是调用输出函数
+0040118B   add         esp,0Ch				
+0040118E   mov         dword ptr [retval],eax
+00401191   push        offset __iob+20h (00422a60)
+00401196   mov         ecx,dword ptr [buffing]
+00401199   push        ecx
+0040119A   call        _ftbuf (004014e0)
+0040119F   add         esp,8				
+004011A2   mov         eax,dword ptr [retval]	//这是返回值
+004011A5   pop         edi
+004011A6   pop         esi
+004011A7   pop         ebx
+004011A8   mov         esp,ebp
+004011AA   pop         ebp
+004011AB   ret
+
+
+
+
+
+
+

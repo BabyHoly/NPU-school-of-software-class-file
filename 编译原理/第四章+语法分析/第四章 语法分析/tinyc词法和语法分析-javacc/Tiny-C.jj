@@ -1,0 +1,138 @@
+/*author:machunyan*/
+
+PARSER_BEGIN(Tiny)
+
+class Tiny {
+  public static void main(String args[]) throws ParseException,FileNotFoundException{
+    System.out.println("Reading from file");
+    Tiny tiny = new Tiny(new BufferedReader(new FileReader("tiny.txt")));
+    System.out.println("after Reading ");		
+    tiny.program(); 
+    System.out.println("Thank you");  
+  }
+}
+
+PARSER_END(Tiny)
+
+
+/*词法规则
+if then else end repeat until read write 
++ - * / < = ( ) ; :=
+ID = letter letter* 
+NUM = digit digit*  letter = a|..|z|A|..|Z  digit = 0|..|9 
+*/
+
+SKIP :
+{
+  " "
+| "\t"
+|"\r\n"
+|"\n"
+|"\r" 
+}
+
+TOKEN :{
+
+ < IF: "if" > 
+| < THEN: "then" > 
+| < ELSE: "else" > 
+| < END: "end" > 
+| < REPEAT: "repeat" > 
+| < UNTIL: "until" > 
+| <READ: "read">
+| <WRITE: "write">
+| <PLUS: "+">
+| <MINUS: "-">
+| <MUL: "*">
+| <DIV: "/">
+| <LT: "<">
+| <ASSIGN: ":=">
+| < LPAREN: "(" >
+| < RPAREN: ")" >
+|< SEMICOLON: ";" >
+|<id: <letter>(<letter>)* > 
+|<number:<digit>(<digit>)* >
+|<#letter:["a"-"z"]|["A"-"Z"]>
+|<#digit: ["0"-"9"] > 
+
+}
+
+/*语法规则*/
+/*program stmt-sequence */
+void program():{}
+{
+	stmtSequence() 
+	{
+		System.out.println("parse success");
+	}
+	<EOF>
+}
+
+/*stmt-sequence statement{ ；statement }*/
+void stmtSequence():{}
+{
+	statement()(LOOKAHEAD(1)";"statement())* 
+}
+
+/*statement if-stmt | repeat-stmt | assign-stmt | read-stmt | write-stmt*/
+void statement():{}
+{
+	ifStmt()| repeatStmt() | assignStmt()| readStmt() |writeStmt()
+}
+
+/*if-stmt if exp then stmt-sequence [ else stmt-squence ] end*/
+
+void ifStmt():{}
+{
+	"if" exp() "then" stmtSequence() [LOOKAHEAD(1) "else" stmtSequence()] "end"
+}
+
+/*repeat-stmt repeat stmt-sequence until exp*/
+
+void repeatStmt():{}
+{
+	"repeat" stmtSequence()"until" exp()
+}
+
+/*assign-stmt identifier := exp*/
+
+void assignStmt():{}
+{
+	<id> ":=" exp()
+	
+}
+
+/*read-stmt read identifier*/
+void readStmt():{}
+{
+	"read"<id>
+}
+/*write-stmt write exp*/
+void writeStmt():{}
+{
+	"write"exp()
+}
+
+/*exp simple-exp [ comparison-op simple-exp ]*/
+void exp():{}
+{
+	simpleExp()[LOOKAHEAD(1) ("<"|"=") simpleExp()]
+}
+
+/*  simple-exp term { addop term } */
+void simpleExp():{}
+{
+	term()(LOOKAHEAD(1)("+"|"-")term())*
+}
+
+/*term factor { mulop factor }*/
+void term():{}
+{
+	factor()(("*"|"/")factor())*
+}
+
+/*factor ( exp ) | number |identifier*/
+void factor():{}
+{
+	"("exp()")"|<number>|<id>
+}

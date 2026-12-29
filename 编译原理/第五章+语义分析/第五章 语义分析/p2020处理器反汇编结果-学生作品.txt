@@ -1,0 +1,1798 @@
+命令：D:\WindRiver69\gnu\4.3.3-vxworks-6.9\x86-win32\powerpc-wrs-vxworks\bin\objdump.exe -d C:\WindRiver\workspace\ballTwo\PPC85XXe500v2gnu_SMP\ballTwo_partialImage\Debug\Objects\ballTwo\helloworld.o >>G:\answer.txt
+D:\WindRiver69\gnu\4.3.3-vxworks-6.9\x86-win32\bin\objdumpppc.exe -d -l D:\ball\test.o
+汇编语法梳理：
+字节存储（偏移地址寻址）
+stb
+rS, d(rA)
+
+字节存储（寄存器寻址）
+stbx
+rS, rA, rB
+
+记录有效地址的字节存储（偏移地址寻址）
+
+
+C:\WindRiver\workspace\ballTwo\PPC85XXe500v2gnu_SMP\ballTwo_partialImage\Debug\Objects\ballTwo\helloworld.o:     file format elf32-powerpc-vxworks
+
+while：
+int main (void){
+        int a=3,b=2;
+        while(a>b){
+            a=a-1;
+        }
+    }
+FileAST: 
+  FuncDef: 
+    Decl: main, [], [], []
+      FuncDecl: 
+        ParamList: 
+          Typename: None, []
+            TypeDecl: None, []
+              IdentifierType: ['void']
+        TypeDecl: main, []
+          IdentifierType: ['int']
+    Compound: 
+      Decl: a, [], [], []
+        TypeDecl: a, []
+          IdentifierType: ['int']
+        Constant: int, 3
+      Decl: b, [], [], []
+        TypeDecl: b, []
+          IdentifierType: ['int']
+        Constant: int, 2
+      While: 
+        BinaryOp: >
+          ID: a
+          ID: b
+        Compound: 
+          Assignment: =
+            ID: a
+            BinaryOp: -
+              ID: a
+              Constant: int, 1
+Disassembly of section .text:
+
+00000000 <main>:
+   0:	94 21 ff d0 	stwu    r1,-48(r1)//stwu rS，d（rA）有效地址EA＝（rA）＋d，rS的32位内容存储到有效地址为EA的存储器中
+   4:	93 e1 00 2c 	stw     r31,44(r1)//stw rS，d（rA）有效地址EA＝（rA）＋d，rS的32位内容存储到有效地址为EA的存储器中
+   8:	7c 3f 0b 78 	mr      r31,r1
+//赋值语句:
+   c:	38 00 00 03 	li      r0,3
+  10:	90 1f 00 0c 	stw     r0,12(r31)//将r0中的值放入距离r31偏离12的地址中
+//赋值语句:
+  14:	38 00 00 02 	li      r0,2
+  18:	90 1f 00 08 	stw     r0,8(r31)
+
+  1c:	48 00 00 10 	b       2c <main+0x2c>//跳转指令
+  20:	81 3f 00 0c 	lwz     r9,12(r31)//加载指令 lwz rD，d（rA）；EA＝（rA|0）＋d，从EA处读取4个字节的数，并加载到rD
+  24:	38 09 ff ff 	addi    r0,r9,-1//r0=r9+(-1)
+  28:	90 1f 00 0c 	stw     r0,12(r31)//r0中的值放回12(r31)（存a的地方)
+  2c:	80 1f 00 0c 	lwz     r0,12(r31)//
+  30:	81 3f 00 08 	lwz     r9,8(r31)
+  34:	7f 80 48 00 	cmpw    cr7,r0,r9
+  38:	41 9d ff e8 	bgt+    cr7,20 <main+0x20>
+  3c:	81 61 00 00 	lwz     r11,0(r1)
+  40:	83 eb ff fc 	lwz     r31,-4(r11)
+  44:	7d 61 5b 78 	mr      r1,r11
+  48:	4e 80 00 20 	blr
+###############################################################
+
+C:\WindRiver\workspace\ballTwo\PPC85XXe500v2gnu_SMP\ballTwo_partialImage\Debug\Objects\ballTwo\helloworld.o:     file format elf32-powerpc-vxworks
+
+int main (void){
+      
+        int arr[3][2]={1,2,3,4,5,6};
+        int ar[3][4];
+    }
+ArrayDel
+Typename
+FileAST: 
+  FuncDef: 
+    Decl: main, [], [], []
+      FuncDecl: 
+        ParamList: 
+          Typename: None, []
+            TypeDecl: None, []
+              IdentifierType: ['void']
+        TypeDecl: main, []
+          IdentifierType: ['int']
+    Compound: 
+      Decl: arr, [], [], []
+        ArrayDecl: []
+          ArrayDecl: []
+            TypeDecl: arr, []
+              IdentifierType: ['int']
+            Constant: int, 2
+          Constant: int, 3
+        InitList: 
+          Constant: int, 1
+          Constant: int, 2
+          Constant: int, 3
+          Constant: int, 4
+          Constant: int, 5
+          Constant: int, 6
+      Decl: ar, [], [], []
+        ArrayDecl: []
+          ArrayDecl: []
+            TypeDecl: ar, []
+              IdentifierType: ['int']
+            Constant: int, 4
+          Constant: int, 3
+Disassembly of section .text:
+
+00000000 <main>:
+   0:	94 21 ff 90 	stwu    r1,-112(r1)
+   4:	93 e1 00 6c 	stw     r31,108(r1)
+   8:	7c 3f 0b 78 	mr      r31,r1
+
+   c:	3d 20 00 00 	lis     r9,0
+  10:	39 29 00 00 	addi    r9,r9,0
+  14:	80 09 00 00 	lwz     r0,0(r9)
+
+  18:	81 69 00 04 	lwz     r11,4(r9)//使用 REGB 的内容作为要载入 REGA 的值的内存地址
+  1c:	81 49 00 08 	lwz     r10,8(r9)
+  20:	81 09 00 0c 	lwz     r8,12(r9)
+  24:	90 1f 00 08 	stw     r0,8(r31)
+  28:	91 7f 00 0c 	stw     r11,12(r31)//使用 REGB 的地址作为保存 REGA 的值的内存地址
+  2c:	91 5f 00 10 	stw     r10,16(r31)
+  30:	91 1f 00 14 	stw     r8,20(r31)
+  34:	80 09 00 10 	lwz     r0,16(r9)
+  38:	81 29 00 14 	lwz     r9,20(r9)
+  3c:	90 1f 00 18 	stw     r0,24(r31)
+  40:	91 3f 00 1c 	stw     r9,28(r31)
+
+  44:	81 61 00 00 	lwz     r11,0(r1)
+  48:	83 eb ff fc 	lwz     r31,-4(r11)
+  4c:	7d 61 5b 78 	mr      r1,r11
+  50:	4e 80 00 20 	blr
+###################################################
+
+C:\WindRiver\workspace\ballTwo\PPC85XXe500v2gnu_SMP\ballTwo_partialImage\Debug\Objects\ballTwo\helloworld.o:     file format elf32-powerpc-vxworks
+
+#include <stdio.h>
+
+int main (void){
+        char arr[3]="abc";
+        int a=2;
+        char str=arr[2];
+        char st=arr[a];
+    }
+
+ArrayRef
+FileAST: 
+  FuncDef: 
+    Decl: main, [], [], []
+      FuncDecl: 
+        ParamList: 
+          Typename: None, []
+            TypeDecl: None, []
+              IdentifierType: ['void']
+        TypeDecl: main, []
+          IdentifierType: ['int']
+    Compound: 
+      Decl: arr, [], [], []
+        ArrayDecl: []
+          TypeDecl: arr, []
+            IdentifierType: ['char']
+          Constant: int, 3
+        InitList: 
+          ID: a
+          ID: b
+          ID: c
+      Decl: a, [], [], []
+        TypeDecl: a, []
+          IdentifierType: ['int']
+        Constant: int, 2
+      Decl: str, [], [], []
+        TypeDecl: str, []
+          IdentifierType: ['char']
+        ArrayRef: 
+          ID: arr
+          Constant: int, 2
+      Decl: st, [], [], []
+        TypeDecl: st, []
+          IdentifierType: ['char']
+        ArrayRef: 
+          ID: arr
+          ID: a
+Disassembly of section .text:
+
+00000000 <main>:
+   0:	94 21 ff d0 	stwu    r1,-48(r1)
+   4:	93 e1 00 2c 	stw     r31,44(r1)
+   8:	7c 3f 0b 78 	mr      r31,r1
+
+   c:	3d 20 00 00 	lis     r9,0
+  10:	39 29 00 00 	addi    r9,r9,0
+  14:	a0 09 00 00 	lhz     r0,0(r9)
+
+  18:	89 29 00 02 	lbz     r9,2(r9)
+  1c:	b0 1f 00 10 	sth     r0,16(r31)
+  20:	99 3f 00 12 	stb     r9,18(r31)
+
+  24:	38 00 00 02 	li      r0,2
+  28:	90 1f 00 0c 	stw     r0,12(r31)
+
+  2c:	88 1f 00 12 	lbz     r0,18(r31)
+  30:	98 1f 00 09 	stb     r0,9(r31)
+  34:	81 3f 00 0c 	lwz     r9,12(r31)
+  38:	38 1f 00 08 	addi    r0,r31,8
+  3c:	7d 20 4a 14 	add     r9,r0,r9
+  40:	88 09 00 08 	lbz     r0,8(r9)//使用8(r9)中的字节内容作为要载入r0的值的内存地址
+  44:	98 1f 00 08 	stb     r0,8(r31)//8(r31)中的值载入r0中
+
+  48:	81 61 00 00 	lwz     r11,0(r1)
+  4c:	83 eb ff fc 	lwz     r31,-4(r11)
+  50:	7d 61 5b 78 	mr      r1,r11
+  54:	4e 80 00 20 	blr
+###################################################################
+C:\WindRiver\workspace\ballTwo\PPC85XXe500v2gnu_SMP\ballTwo_partialImage\Debug\Objects\ballTwo\helloworld.o:     file format elf32-powerpc-vxworks
+
+#include <stdio.h>
+
+    int main(void){
+        int b=3;
+        int a;
+        a=b;
+    }
+Assignment
+ID
+FileAST: 
+  FuncDef: 
+    Decl: main, [], [], []
+      FuncDecl: 
+        ParamList: 
+          Typename: None, []
+            TypeDecl: None, []
+              IdentifierType: ['void']
+        TypeDecl: main, []
+          IdentifierType: ['int']
+    Compound: 
+      Decl: b, [], [], []
+        TypeDecl: b, []
+          IdentifierType: ['int']
+        Constant: int, 3
+      Decl: a, [], [], []
+        TypeDecl: a, []
+          IdentifierType: ['int']
+      Assignment: =
+        ID: a
+        ID: b
+Disassembly of section .text:
+
+00000000 <main>:
+   0:	94 21 ff d0 	stwu    r1,-48(r1)
+   4:	93 e1 00 2c 	stw     r31,44(r1)
+   8:	7c 3f 0b 78 	mr      r31,r1
+   c:	38 00 00 03 	li      r0,3
+  10:	90 1f 00 0c 	stw     r0,12(r31)
+  14:	80 1f 00 0c 	lwz     r0,12(r31)
+  18:	90 1f 00 08 	stw     r0,8(r31)
+  1c:	81 61 00 00 	lwz     r11,0(r1)
+  20:	83 eb ff fc 	lwz     r31,-4(r11)
+  24:	7d 61 5b 78 	mr      r1,r11
+  28:	4e 80 00 20 	blr
+#######################################################################
+
+
+C:\WindRiver\workspace\ballTwo\PPC85XXe500v2gnu_SMP\ballTwo_partialImage\Debug\Objects\ballTwo\helloworld.o:     file format elf32-powerpc-vxworks
+
+int main(void){
+        int m=3,n=4,j=6;
+        binary(m,n,j);
+    }
+FuncCall
+FileAST: 
+  FuncDef: 
+    Decl: main, [], [], []
+      FuncDecl: 
+        ParamList: 
+          Typename: None, []
+            TypeDecl: None, []
+              IdentifierType: ['void']
+        TypeDecl: main, []
+          IdentifierType: ['int']
+    Compound: 
+      Decl: m, [], [], []
+        TypeDecl: m, []
+          IdentifierType: ['int']
+        Constant: int, 3
+      Decl: n, [], [], []
+        TypeDecl: n, []
+          IdentifierType: ['int']
+        Constant: int, 4
+      Decl: j, [], [], []
+        TypeDecl: j, []
+          IdentifierType: ['int']
+        Constant: int, 6
+      FuncCall: 
+        ID: binary
+        ExprList: 
+          ID: m
+          ID: n
+          ID: j
+Disassembly of section .text:
+
+00000000 <main>:
+   0:	94 21 ff d0 	stwu    r1,-48(r1)
+   4:	7c 08 02 a6 	mflr    r0
+   8:	90 01 00 34 	stw     r0,52(r1)
+   c:	93 e1 00 2c 	stw     r31,44(r1)
+  10:	7c 3f 0b 78 	mr      r31,r1
+  14:	38 00 00 03 	li      r0,3
+  18:	90 1f 00 10 	stw     r0,16(r31)
+  1c:	38 00 00 04 	li      r0,4
+  20:	90 1f 00 0c 	stw     r0,12(r31)
+  24:	38 00 00 06 	li      r0,6
+  28:	90 1f 00 08 	stw     r0,8(r31)
+  2c:	80 7f 00 10 	lwz     r3,16(r31)
+  30:	80 9f 00 0c 	lwz     r4,12(r31)
+  34:	80 bf 00 08 	lwz     r5,8(r31)
+  38:	4c c6 31 82 	crclr   4*cr1+eq
+  3c:	48 00 00 01 	bl      3c <main+0x3c>
+  40:	81 61 00 00 	lwz     r11,0(r1)
+  44:	80 0b 00 04 	lwz     r0,4(r11)
+  48:	7c 08 03 a6 	mtlr    r0
+  4c:	83 eb ff fc 	lwz     r31,-4(r11)
+  50:	7d 61 5b 78 	mr      r1,r11
+  54:	4e 80 00 20 	blr
+###########################################
+
+C:\WindRiver\workspace\ballTwo\PPC85XXe500v2gnu_SMP\ballTwo_partialImage\Debug\Objects\ballTwo\helloworld.o:     file format elf32-powerpc-vxworks
+
+
+#include <stdio.h>
+
+    int main(void){
+        int m=3;
+        while(m>0){
+            m++;
+            if(m==5){
+                m=2;
+                m=5;
+                break;
+            }
+        }
+    }
+Break
+FileAST: 
+  FuncDef: 
+    Decl: main, [], [], []
+      FuncDecl: 
+        ParamList: 
+          Typename: None, []
+            TypeDecl: None, []
+              IdentifierType: ['void']
+        TypeDecl: main, []
+          IdentifierType: ['int']
+    Compound: 
+      Decl: m, [], [], []
+        TypeDecl: m, []
+          IdentifierType: ['int']
+        Constant: int, 3
+      While: 
+        BinaryOp: >
+          ID: m
+          Constant: int, 0
+        Compound: 
+          UnaryOp: p++
+            ID: m
+          If: 
+            BinaryOp: ==
+              ID: m
+              Constant: int, 5
+            Compound: 
+              Assignment: =
+                ID: m
+                Constant: int, 2
+              Assignment: =
+                ID: m
+                Constant: int, 5
+              Break: 
+Disassembly of section .text:
+
+00000000 <main>:
+   0:	94 21 ff d0 	stwu    r1,-48(r1)
+   4:	93 e1 00 2c 	stw     r31,44(r1)
+   8:	7c 3f 0b 78 	mr      r31,r1
+   c:	38 00 00 03 	li      r0,3
+  10:	90 1f 00 08 	stw     r0,8(r31)
+  14:	48 00 00 30 	b       44 <main+0x44>
+  18:	81 3f 00 08 	lwz     r9,8(r31)
+  1c:	38 09 00 01 	addi    r0,r9,1    //m++
+  20:	90 1f 00 08 	stw     r0,8(r31)//加过之后存储
+
+  24:	80 1f 00 08 	lwz     r0,8(r31)//加载m（取出）
+  28:	2f 80 00 05 	cmpwi   cr7,r0,5 比较r0和5的大小
+  2c:	40 9e 00 18 	bne-    cr7,44 <main+0x44>//不等或非零则跳转
+//赋值
+  30:	38 00 00 02 	li      r0,2
+  34:	90 1f 00 08 	stw     r0,8(r31)
+//
+  38:	38 00 00 05 	li      r0,5
+  3c:	90 1f 00 08 	stw     r0,8(r31)
+//
+  40:	48 00 00 10 	b       50 <main+0x50>
+  44:	80 1f 00 08 	lwz     r0,8(r31)
+  48:	2f 80 00 00 	cmpwi   cr7,r0,0
+  4c:	41 9d ff cc 	bgt+    cr7,18 <main+0x18>
+  50:	81 61 00 00 	lwz     r11,0(r1)
+  54:	83 eb ff fc 	lwz     r31,-4(r11)
+  58:	7d 61 5b 78 	mr      r1,r11
+  5c:	4e 80 00 20 	blr
+######################################################
+
+C:\WindRiver\workspace\ballTwo\PPC85XXe500v2gnu_SMP\ballTwo_partialImage\Debug\Objects\ballTwo\helloworld.o:     file format elf32-powerpc-vxworks
+#include <stdio.h>
+
+    int main(void){
+            int val=3,n=1;
+            switch(val)
+            {
+                case 1:
+                    n--;
+                    val++;
+                case 2:
+                    val--;
+                case 3:
+                    break;
+            }           
+        }
+Case
+FileAST: 
+  FuncDef: 
+    Decl: main, [], [], []
+      FuncDecl: 
+        ParamList: 
+          Typename: None, []
+            TypeDecl: None, []
+              IdentifierType: ['void']
+        TypeDecl: main, []
+          IdentifierType: ['int']
+    Compound: 
+      Decl: val, [], [], []
+        TypeDecl: val, []
+          IdentifierType: ['int']
+        Constant: int, 3
+      Decl: n, [], [], []
+        TypeDecl: n, []
+          IdentifierType: ['int']
+        Constant: int, 1
+      Switch: 
+        ID: val
+        Compound: 
+          Case: 
+            Constant: int, 1
+            UnaryOp: p--
+              ID: n
+            UnaryOp: p++
+              ID: val
+          Case: 
+            Constant: int, 2
+            UnaryOp: p--
+              ID: val
+          Case: 
+            Constant: int, 3
+            Break: 
+Disassembly of section .text:
+
+00000000 <main>:
+   0:	94 21 ff d0 	stwu    r1,-48(r1)
+   4:	93 e1 00 2c 	stw     r31,44(r1)
+   8:	7c 3f 0b 78 	mr      r31,r1
+   c:	38 00 00 03 	li      r0,3
+  10:	90 1f 00 0c 	stw     r0,12(r31)
+  14:	38 00 00 01 	li      r0,1
+  18:	90 1f 00 08 	stw     r0,8(r31)
+  1c:	80 1f 00 0c 	lwz     r0,12(r31)
+  20:	90 1f 00 1c 	stw     r0,28(r31)
+  24:	80 1f 00 1c 	lwz     r0,28(r31)
+  28:	2f 80 00 01 	cmpwi   cr7,r0,1
+  2c:	41 9e 00 14 	beq-    cr7,40 <main+0x40>
+  30:	80 1f 00 1c 	lwz     r0,28(r31)
+  34:	2f 80 00 02 	cmpwi   cr7,r0,2
+  38:	41 9e 00 20 	beq-    cr7,58 <main+0x58>
+  3c:	48 00 00 28 	b       64 <main+0x64>
+  40:	81 3f 00 08 	lwz     r9,8(r31)
+  44:	38 09 ff ff 	addi    r0,r9,-1
+  48:	90 1f 00 08 	stw     r0,8(r31)
+  4c:	81 3f 00 0c 	lwz     r9,12(r31)
+  50:	38 09 00 01 	addi    r0,r9,1
+  54:	90 1f 00 0c 	stw     r0,12(r31)
+  58:	81 3f 00 0c 	lwz     r9,12(r31)
+  5c:	38 09 ff ff 	addi    r0,r9,-1
+  60:	90 1f 00 0c 	stw     r0,12(r31)
+  64:	81 61 00 00 	lwz     r11,0(r1)
+  68:	83 eb ff fc 	lwz     r31,-4(r11)
+  6c:	7d 61 5b 78 	mr      r1,r11
+  70:	4e 80 00 20 	blr
+############################################################
+
+C:\WindRiver\workspace\ballTwo\PPC85XXe500v2gnu_SMP\ballTwo_partialImage\Debug\Objects\ballTwo\helloworld.o:     file format elf32-powerpc-vxworks
+
+#include <stdio.h>
+
+    int main(void){
+            int * pt1; 
+            pt1 = (int [2]) {10, 20};  
+            int* b;
+            b = (int[4]){1,2,3,4};
+            func((int[4]){1,2,3,4});   
+        }
+CompoundLiteral
+FileAST: 
+  FuncDef: 
+    Decl: main, [], [], []
+      FuncDecl: 
+        ParamList: 
+          Typename: None, []
+            TypeDecl: None, []
+              IdentifierType: ['void']
+        TypeDecl: main, []
+          IdentifierType: ['int']
+    Compound: 
+      Decl: pt1, [], [], []
+        PtrDecl: []
+          TypeDecl: pt1, []
+            IdentifierType: ['int']
+      Assignment: =
+        ID: pt1
+        CompoundLiteral: 
+          Typename: None, []
+            ArrayDecl: []
+              TypeDecl: None, []
+                IdentifierType: ['int']
+              Constant: int, 2
+          InitList: 
+            Constant: int, 10
+            Constant: int, 20
+      Decl: b, [], [], []
+        PtrDecl: []
+          TypeDecl: b, []
+            IdentifierType: ['int']
+      Assignment: =
+        ID: b
+        CompoundLiteral: 
+          Typename: None, []
+            ArrayDecl: []
+              TypeDecl: None, []
+                IdentifierType: ['int']
+              Constant: int, 4
+          InitList: 
+            Constant: int, 1
+            Constant: int, 2
+            Constant: int, 3
+            Constant: int, 4
+      FuncCall: 
+        ID: func
+        ExprList: 
+          CompoundLiteral: 
+            Typename: None, []
+              ArrayDecl: []
+                TypeDecl: None, []
+                  IdentifierType: ['int']
+                Constant: int, 4
+            InitList: 
+              Constant: int, 1
+              Constant: int, 2
+              Constant: int, 3
+              Constant: int, 4
+Disassembly of section .text:
+
+00000000 <main>:
+   0:	94 21 ff b0 	stwu    r1,-80(r1)
+   4:	7c 08 02 a6 	mflr    r0
+   8:	90 01 00 54 	stw     r0,84(r1)
+   c:	93 e1 00 4c 	stw     r31,76(r1)
+  10:	7c 3f 0b 78 	mr      r31,r1
+  14:	3d 20 00 00 	lis     r9,0
+  18:	39 29 00 20 	addi    r9,r9,32
+  1c:	80 09 00 00 	lwz     r0,0(r9)
+  20:	81 29 00 04 	lwz     r9,4(r9)
+  24:	90 1f 00 30 	stw     r0,48(r31)
+  28:	91 3f 00 34 	stw     r9,52(r31)
+  2c:	38 1f 00 30 	addi    r0,r31,48
+  30:	90 1f 00 0c 	stw     r0,12(r31)
+  34:	3d 20 00 00 	lis     r9,0
+  38:	39 29 00 10 	addi    r9,r9,16
+  3c:	80 09 00 00 	lwz     r0,0(r9)
+  40:	81 69 00 04 	lwz     r11,4(r9)
+  44:	81 49 00 08 	lwz     r10,8(r9)
+  48:	81 29 00 0c 	lwz     r9,12(r9)
+  4c:	90 1f 00 20 	stw     r0,32(r31)
+  50:	91 7f 00 24 	stw     r11,36(r31)
+  54:	91 5f 00 28 	stw     r10,40(r31)
+  58:	91 3f 00 2c 	stw     r9,44(r31)
+  5c:	38 1f 00 20 	addi    r0,r31,32
+  60:	90 1f 00 08 	stw     r0,8(r31)
+  64:	3d 20 00 00 	lis     r9,0
+  68:	39 29 00 00 	addi    r9,r9,0
+  6c:	80 09 00 00 	lwz     r0,0(r9)
+  70:	81 69 00 04 	lwz     r11,4(r9)
+  74:	81 49 00 08 	lwz     r10,8(r9)
+  78:	81 29 00 0c 	lwz     r9,12(r9)
+  7c:	90 1f 00 10 	stw     r0,16(r31)
+  80:	91 7f 00 14 	stw     r11,20(r31)
+  84:	91 5f 00 18 	stw     r10,24(r31)
+  88:	91 3f 00 1c 	stw     r9,28(r31)
+  8c:	38 1f 00 10 	addi    r0,r31,16
+  90:	7c 03 03 78 	mr      r3,r0
+  94:	4c c6 31 82 	crclr   4*cr1+eq
+  98:	48 00 00 01 	bl      98 <main+0x98>
+  9c:	81 61 00 00 	lwz     r11,0(r1)
+  a0:	80 0b 00 04 	lwz     r0,4(r11)
+  a4:	7c 08 03 a6 	mtlr    r0
+  a8:	83 eb ff fc 	lwz     r31,-4(r11)
+  ac:	7d 61 5b 78 	mr      r1,r11
+  b0:	4e 80 00 20 	blr
+#########################################################
+
+C:\WindRiver\workspace\ballTwo\PPC85XXe500v2gnu_SMP\ballTwo_partialImage\Debug\Objects\ballTwo\helloworld.o:     file format elf32-powerpc-vxworks
+#include <stdio.h>
+
+    int main(void){
+                double a = 1.999;
+                if(a==0){
+                    a++;
+                }
+            }
+Compound
+FileAST: 
+  FuncDef: 
+    Decl: main, [], [], []
+      FuncDecl: 
+        ParamList: 
+          Typename: None, []
+            TypeDecl: None, []
+              IdentifierType: ['void']
+        TypeDecl: main, []
+          IdentifierType: ['int']
+    Compound: 
+      Decl: a, [], [], []
+        TypeDecl: a, []
+          IdentifierType: ['double']
+        Constant: double, 1.999
+      If: 
+        BinaryOp: ==
+          ID: a
+          Constant: int, 0
+        Compound: 
+          UnaryOp: p++
+            ID: a
+Disassembly of section .text:
+
+00000000 <main>:
+   0:	94 21 ff d0 	stwu    r1,-48(r1)
+   4:	13 e1 2b 21 	vmhraddshs v31,v1,v5,v12
+   8:	7c 3f 0b 78 	mr      r31,r1
+   c:	3d 20 00 00 	lis     r9,0
+  10:	39 29 00 00 	addi    r9,r9,0
+  14:	10 09 03 01 	.long 0x10090301
+  18:	10 1f 0b 21 	vmhraddshs v0,v31,v1,v12
+  1c:	11 7f 0b 01 	.long 0x117f0b01
+  20:	3d 20 00 00 	lis     r9,0
+  24:	39 29 00 08 	addi    r9,r9,8
+  28:	10 09 03 01 	.long 0x10090301
+  2c:	13 8b 02 ee 	vmaddfp v28,v11,v11,v0
+  30:	40 9d 00 1c 	ble-    cr7,4c <main+0x4c>
+  34:	11 7f 0b 01 	.long 0x117f0b01
+  38:	3d 20 00 00 	lis     r9,0
+  3c:	39 29 00 10 	addi    r9,r9,16
+  40:	10 09 03 01 	.long 0x10090301
+  44:	10 0b 02 e0 	vmhaddshs v0,v11,v0,v11
+  48:	10 1f 0b 21 	vmhraddshs v0,v31,v1,v12
+  4c:	81 61 00 00 	lwz     r11,0(r1)
+  50:	39 6b ff f8 	addi    r11,r11,-8
+  54:	13 eb 03 01 	.long 0x13eb0301
+  58:	38 2b 00 08 	addi    r1,r11,8
+  5c:	4e 80 00 20 	blr
+######################################################
+
+
+C:\WindRiver\workspace\ballTwo\PPC85XXe500v2gnu_SMP\ballTwo_partialImage\Debug\Objects\ballTwo\helloworld.o:     file format elf32-powerpc-vxworks
+
+int main(void){
+	int i;
+	for(i=0;i<10;i++){
+		if(i==3){
+			continue;
+           		 }
+            		printf("%d \n", i);
+    	}
+}
+Continue
+FileAST: 
+  FuncDef: 
+    Decl: main, [], [], []
+      FuncDecl: 
+        ParamList: 
+          Typename: None, []
+            TypeDecl: None, []
+              IdentifierType: ['void']
+        TypeDecl: main, []
+          IdentifierType: ['int']
+    Compound: 
+      Decl: i, [], [], []
+        TypeDecl: i, []
+          IdentifierType: ['int']
+      For: 
+        Assignment: =
+          ID: i
+          Constant: int, 0
+        BinaryOp: <
+          ID: i
+          Constant: int, 10
+        UnaryOp: p++
+          ID: i
+        Compound: 
+          If: 
+            BinaryOp: ==
+              ID: i
+              Constant: int, 3
+            Compound: 
+              Continue: 
+          FuncCall: 
+            ID: printf
+            ExprList: 
+              Constant: string, "%d \n"
+              ID: i
+Disassembly of section .text:
+
+00000000 <main>:
+   0:	94 21 ff d0 	stwu    r1,-48(r1)
+   4:	7c 08 02 a6 	mflr    r0
+   8:	90 01 00 34 	stw     r0,52(r1)
+   c:	93 e1 00 2c 	stw     r31,44(r1)
+  10:	7c 3f 0b 78 	mr      r31,r1
+  14:	38 00 00 00 	li      r0,0
+  18:	90 1f 00 08 	stw     r0,8(r31)
+  1c:	48 00 00 30 	b       4c <main+0x4c>
+  20:	80 1f 00 08 	lwz     r0,8(r31)
+  24:	2f 80 00 03 	cmpwi   cr7,r0,3
+  28:	41 9e 00 18 	beq-    cr7,40 <main+0x40>
+  2c:	3d 20 00 00 	lis     r9,0
+  30:	38 69 00 00 	addi    r3,r9,0
+  34:	80 9f 00 08 	lwz     r4,8(r31)
+  38:	4c c6 31 82 	crclr   4*cr1+eq
+  3c:	48 00 00 01 	bl      3c <main+0x3c>
+  40:	81 3f 00 08 	lwz     r9,8(r31)
+  44:	38 09 00 01 	addi    r0,r9,1
+  48:	90 1f 00 08 	stw     r0,8(r31)
+  4c:	80 1f 00 08 	lwz     r0,8(r31)
+  50:	2f 80 00 09 	cmpwi   cr7,r0,9
+  54:	40 9d ff cc 	ble+    cr7,20 <main+0x20>
+  58:	81 61 00 00 	lwz     r11,0(r1)
+  5c:	80 0b 00 04 	lwz     r0,4(r11)
+  60:	7c 08 03 a6 	mtlr    r0
+  64:	83 eb ff fc 	lwz     r31,-4(r11)
+  68:	7d 61 5b 78 	mr      r1,r11
+  6c:	4e 80 00 20 	blr
+############################################
+C:\WindRiver\workspace\ballTwo\PPC85XXe500v2gnu_SMP\ballTwo_partialImage\Debug\Objects\ballTwo\helloworld.o:     file format elf32-powerpc-vxworks
+
+        int main(void){
+            int val=3;
+            switch(val)
+            {
+                case 1:
+                    val++;
+                case 2:
+                    val--;
+                case 3:
+                    val=0;
+                default:
+                    break;
+            }           
+        }
+Default
+FileAST: 
+  FuncDef: 
+    Decl: main, [], [], []
+      FuncDecl: 
+        ParamList: 
+          Typename: None, []
+            TypeDecl: None, []
+              IdentifierType: ['void']
+        TypeDecl: main, []
+          IdentifierType: ['int']
+    Compound: 
+      Decl: val, [], [], []
+        TypeDecl: val, []
+          IdentifierType: ['int']
+        Constant: int, 3
+      Switch: 
+        ID: val
+        Compound: 
+          Case: 
+            Constant: int, 1
+            UnaryOp: p++
+              ID: val
+          Case: 
+            Constant: int, 2
+            UnaryOp: p--
+              ID: val
+          Case: 
+            Constant: int, 3
+            Assignment: =
+              ID: val
+              Constant: int, 0
+          Default: 
+            Break: 
+
+Disassembly of section .text:
+
+00000000 <main>:
+   0:	94 21 ff d0 	stwu    r1,-48(r1)
+   4:	93 e1 00 2c 	stw     r31,44(r1)
+   8:	7c 3f 0b 78 	mr      r31,r1
+   c:	38 00 00 03 	li      r0,3
+  10:	90 1f 00 08 	stw     r0,8(r31)
+  14:	80 1f 00 08 	lwz     r0,8(r31)
+  18:	90 1f 00 1c 	stw     r0,28(r31)
+  1c:	80 1f 00 1c 	lwz     r0,28(r31)
+  20:	2f 80 00 02 	cmpwi   cr7,r0,2
+  24:	41 9e 00 28 	beq-    cr7,4c <main+0x4c>
+  28:	80 1f 00 1c 	lwz     r0,28(r31)
+  2c:	2f 80 00 03 	cmpwi   cr7,r0,3
+  30:	41 9e 00 28 	beq-    cr7,58 <main+0x58>
+  34:	80 1f 00 1c 	lwz     r0,28(r31)
+  38:	2f 80 00 01 	cmpwi   cr7,r0,1
+  3c:	40 9e 00 24 	bne-    cr7,60 <main+0x60>
+  40:	81 3f 00 08 	lwz     r9,8(r31)
+  44:	38 09 00 01 	addi    r0,r9,1
+  48:	90 1f 00 08 	stw     r0,8(r31)
+  4c:	81 3f 00 08 	lwz     r9,8(r31)
+  50:	38 09 ff ff 	addi    r0,r9,-1
+  54:	90 1f 00 08 	stw     r0,8(r31)
+  58:	38 00 00 00 	li      r0,0
+  5c:	90 1f 00 08 	stw     r0,8(r31)
+  60:	81 61 00 00 	lwz     r11,0(r1)
+  64:	83 eb ff fc 	lwz     r31,-4(r11)
+  68:	7d 61 5b 78 	mr      r1,r11
+  6c:	4e 80 00 20 	blr
+##########################################################
+C:\WindRiver\workspace\ballTwo\PPC85XXe500v2gnu_SMP\ballTwo_partialImage\Debug\Objects\ballTwo\helloworld.o:     file format elf32-powerpc-vxworks
+
+int main(void){
+                    int s=0,i=15;
+                    do{
+                        s+=i;
+                        i++;
+                        }while(i);
+                    printf("s=%d\n",s);
+                    return 0;
+                }
+DoWhile
+FileAST: 
+  FuncDef: 
+    Decl: main, [], [], []
+      FuncDecl: 
+        ParamList: 
+          Typename: None, []
+            TypeDecl: None, []
+              IdentifierType: ['void']
+        TypeDecl: main, []
+          IdentifierType: ['int']
+    Compound: 
+      Decl: s, [], [], []
+        TypeDecl: s, []
+          IdentifierType: ['int']
+        Constant: int, 0
+      Decl: i, [], [], []
+        TypeDecl: i, []
+          IdentifierType: ['int']
+        Constant: int, 15
+      DoWhile: 
+        ID: i
+        Compound: 
+          Assignment: +=
+            ID: s
+            ID: i
+          UnaryOp: p++
+            ID: i
+      FuncCall: 
+        ID: printf
+        ExprList: 
+          Constant: string, "s=%d\n"
+          ID: s
+      Return: 
+        Constant: int, 0
+
+Disassembly of section .text:
+
+00000000 <main>:
+   0:	94 21 ff d0 	stwu    r1,-48(r1)
+   4:	7c 08 02 a6 	mflr    r0
+   8:	90 01 00 34 	stw     r0,52(r1)
+   c:	93 e1 00 2c 	stw     r31,44(r1)
+  10:	7c 3f 0b 78 	mr      r31,r1
+  14:	38 00 00 00 	li      r0,0
+  18:	90 1f 00 0c 	stw     r0,12(r31)
+  1c:	38 00 00 0f 	li      r0,15
+  20:	90 1f 00 08 	stw     r0,8(r31)
+  24:	81 3f 00 0c 	lwz     r9,12(r31)
+  28:	80 1f 00 08 	lwz     r0,8(r31)
+  2c:	7c 09 02 14 	add     r0,r9,r0
+  30:	90 1f 00 0c 	stw     r0,12(r31)
+  34:	81 3f 00 08 	lwz     r9,8(r31)
+  38:	38 09 00 01 	addi    r0,r9,1
+  3c:	90 1f 00 08 	stw     r0,8(r31)
+  40:	80 1f 00 08 	lwz     r0,8(r31)
+  44:	2f 80 00 00 	cmpwi   cr7,r0,0
+  48:	40 9e ff dc 	bne+    cr7,24 <main+0x24>
+  4c:	3d 20 00 00 	lis     r9,0
+  50:	38 69 00 00 	addi    r3,r9,0
+  54:	80 9f 00 0c 	lwz     r4,12(r31)
+  58:	4c c6 31 82 	crclr   4*cr1+eq
+  5c:	48 00 00 01 	bl      5c <main+0x5c>
+  60:	38 00 00 00 	li      r0,0
+  64:	7c 03 03 78 	mr      r3,r0
+  68:	81 61 00 00 	lwz     r11,0(r1)
+  6c:	80 0b 00 04 	lwz     r0,4(r11)
+  70:	7c 08 03 a6 	mtlr    r0
+  74:	83 eb ff fc 	lwz     r31,-4(r11)
+  78:	7d 61 5b 78 	mr      r1,r11
+  7c:	4e 80 00 20 	blr
+######################################################
+C:\WindRiver\workspace\ballTwo\PPC85XXe500v2gnu_SMP\ballTwo_partialImage\Debug\Objects\ballTwo\helloworld.o:     file format elf32-powerpc-vxworks
+int main(void){
+                        enum egg{d,e,f};
+                        enum weekday{ sun,mou,tue,wed,thu,fri,sat }a,b,c;
+                    }
+Enum
+Enumerator
+EnumeratorList
+FileAST: 
+  FuncDef: 
+    Decl: main, [], [], []
+      FuncDecl: 
+        ParamList: 
+          Typename: None, []
+            TypeDecl: None, []
+              IdentifierType: ['void']
+        TypeDecl: main, []
+          IdentifierType: ['int']
+    Compound: 
+      Decl: None, [], [], []
+        Enum: egg
+          EnumeratorList: 
+            Enumerator: d
+            Enumerator: e
+            Enumerator: f
+      Decl: a, [], [], []
+        TypeDecl: a, []
+          Enum: weekday
+            EnumeratorList: 
+              Enumerator: sun
+              Enumerator: mou
+              Enumerator: tue
+              Enumerator: wed
+              Enumerator: thu
+              Enumerator: fri
+              Enumerator: sat
+      Decl: b, [], [], []
+        TypeDecl: b, []
+          Enum: weekday
+            EnumeratorList: 
+              Enumerator: sun
+              Enumerator: mou
+              Enumerator: tue
+              Enumerator: wed
+              Enumerator: thu
+              Enumerator: fri
+              Enumerator: sat
+      Decl: c, [], [], []
+        TypeDecl: c, []
+          Enum: weekday
+            EnumeratorList: 
+              Enumerator: sun
+              Enumerator: mou
+              Enumerator: tue
+              Enumerator: wed
+              Enumerator: thu
+              Enumerator: fri
+              Enumerator: sat
+
+Disassembly of section .text:
+
+00000000 <main>:
+   0:	94 21 ff d0 	stwu    r1,-48(r1)
+   4:	93 e1 00 2c 	stw     r31,44(r1)
+   8:	7c 3f 0b 78 	mr      r31,r1
+   c:	81 61 00 00 	lwz     r11,0(r1)
+  10:	83 eb ff fc 	lwz     r31,-4(r11)
+  14:	7d 61 5b 78 	mr      r1,r11
+  18:	4e 80 00 20 	blr
+########################################################
+C:\WindRiver\workspace\ballTwo\PPC85XXe500v2gnu_SMP\ballTwo_partialImage\Debug\Objects\ballTwo\helloworld.o:     file format elf32-powerpc-vxworks
+int main(void){
+                        int m,n;
+                        ans(m,n);
+                    }
+ExprList
+FileAST: 
+  FuncDef: 
+    Decl: main, [], [], []
+      FuncDecl: 
+        ParamList: 
+          Typename: None, []
+            TypeDecl: None, []
+              IdentifierType: ['void']
+        TypeDecl: main, []
+          IdentifierType: ['int']
+    Compound: 
+      Decl: m, [], [], []
+        TypeDecl: m, []
+          IdentifierType: ['int']
+      Decl: n, [], [], []
+        TypeDecl: n, []
+          IdentifierType: ['int']
+      FuncCall: 
+        ID: ans
+        ExprList: 
+          ID: m
+          ID: n
+
+Disassembly of section .text:
+
+00000000 <main>:
+   0:	94 21 ff d0 	stwu    r1,-48(r1)
+   4:	7c 08 02 a6 	mflr    r0
+   8:	90 01 00 34 	stw     r0,52(r1)
+   c:	93 e1 00 2c 	stw     r31,44(r1)
+  10:	7c 3f 0b 78 	mr      r31,r1
+  14:	80 7f 00 0c 	lwz     r3,12(r31)
+  18:	80 9f 00 08 	lwz     r4,8(r31)
+  1c:	4c c6 31 82 	crclr   4*cr1+eq
+  20:	48 00 00 01 	bl      20 <main+0x20>
+  24:	81 61 00 00 	lwz     r11,0(r1)
+  28:	80 0b 00 04 	lwz     r0,4(r11)
+  2c:	7c 08 03 a6 	mtlr    r0
+  30:	83 eb ff fc 	lwz     r31,-4(r11)
+  34:	7d 61 5b 78 	mr      r1,r11
+  38:	4e 80 00 20 	blr
+####################################################
+int main(void){
+                    
+                }
+                int aaa(int h){
+                }
+FileAST
+FuncDef
+FuncDecl
+FileAST: 
+  FuncDef: 
+    Decl: main, [], [], []
+      FuncDecl: 
+        ParamList: 
+          Typename: None, []
+            TypeDecl: None, []
+              IdentifierType: ['void']
+        TypeDecl: main, []
+          IdentifierType: ['int']
+    Compound: 
+  FuncDef: 
+    Decl: aaa, [], [], []
+      FuncDecl: 
+        ParamList: 
+          Decl: h, [], [], []
+            TypeDecl: h, []
+              IdentifierType: ['int']
+        TypeDecl: aaa, []
+          IdentifierType: ['int']
+    Compound
+########################################################
+int main(int argc,char* argv[])
+                {
+                } 
+IdentifierType
+FileAST: 
+  FuncDef: 
+    Decl: main, [], [], []
+      FuncDecl: 
+        ParamList: 
+          Decl: argc, [], [], []
+            TypeDecl: argc, []
+              IdentifierType: ['int']
+          Decl: argv, [], [], []
+            ArrayDecl: []
+              PtrDecl: []
+                TypeDecl: argv, []
+                  IdentifierType: ['char']
+        TypeDecl: main, []
+          IdentifierType: ['int']
+    Compound: 
+
+C:\WindRiver\workspace\ballTwo\PPC85XXe500v2gnu_SMP\ballTwo_partialImage\Debug\Objects\ballTwo\helloworld.o:     file format elf32-powerpc-vxworks
+
+
+Disassembly of section .text:
+
+00000000 <main>:
+   0:	94 21 ff d0 	stwu    r1,-48(r1)
+   4:	93 e1 00 2c 	stw     r31,44(r1)
+   8:	7c 3f 0b 78 	mr      r31,r1
+   c:	90 7f 00 08 	stw     r3,8(r31)
+  10:	90 9f 00 0c 	stw     r4,12(r31)
+  14:	81 61 00 00 	lwz     r11,0(r1)
+  18:	83 eb ff fc 	lwz     r31,-4(r11)
+  1c:	7d 61 5b 78 	mr      r1,r11
+  20:	4e 80 00 20 	blr
+##########################################################
+    void main()
+            {
+                int a=0;
+                int b;
+                printf("hello");
+                lable_001:
+                printf("hello, lable_001\n");
+                a++;
+                if(a<5)
+                goto lable_001;
+                printf("hello,end");
+            } 
+Label
+GoTo
+FileAST: 
+  FuncDef: 
+    Decl: main, [], [], []
+      FuncDecl: 
+        TypeDecl: main, []
+          IdentifierType: ['void']
+    Compound: 
+      Decl: a, [], [], []
+        TypeDecl: a, []
+          IdentifierType: ['int']
+        Constant: int, 0
+      Decl: b, [], [], []
+        TypeDecl: b, []
+          IdentifierType: ['int']
+      FuncCall: 
+        ID: printf
+        ExprList: 
+          Constant: string, "hello"
+      Label: lable_001
+        FuncCall: 
+          ID: printf
+          ExprList: 
+            Constant: string, "hello, lable_001\n"
+      UnaryOp: p++
+        ID: a
+      If: 
+        BinaryOp: <
+          ID: a
+          Constant: int, 5
+        Goto: lable_001
+      FuncCall: 
+        ID: printf
+        ExprList: 
+          Constant: string, "hello,end"
+
+C:\WindRiver\workspace\ballTwo\PPC85XXe500v2gnu_SMP\ballTwo_partialImage\Debug\Objects\ballTwo\helloworld.o:     file format elf32-powerpc-vxworks
+
+
+Disassembly of section .text:
+
+00000000 <main>:
+   0:	94 21 ff d0 	stwu    r1,-48(r1)
+   4:	7c 08 02 a6 	mflr    r0
+   8:	90 01 00 34 	stw     r0,52(r1)
+   c:	93 e1 00 2c 	stw     r31,44(r1)
+  10:	7c 3f 0b 78 	mr      r31,r1
+  14:	38 00 00 00 	li      r0,0
+  18:	90 1f 00 0c 	stw     r0,12(r31)
+  1c:	3d 20 00 00 	lis     r9,0
+  20:	38 69 00 00 	addi    r3,r9,0
+  24:	4c c6 31 82 	crclr   4*cr1+eq
+  28:	48 00 00 01 	bl      28 <main+0x28>
+  2c:	3d 20 00 00 	lis     r9,0
+  30:	38 69 00 08 	addi    r3,r9,8
+  34:	48 00 00 01 	bl      34 <main+0x34>
+  38:	81 3f 00 0c 	lwz     r9,12(r31)
+  3c:	38 09 00 01 	addi    r0,r9,1
+  40:	90 1f 00 0c 	stw     r0,12(r31)
+  44:	80 1f 00 0c 	lwz     r0,12(r31)
+  48:	2f 80 00 04 	cmpwi   cr7,r0,4
+  4c:	40 9d ff e0 	ble+    cr7,2c <main+0x2c>
+  50:	3d 20 00 00 	lis     r9,0
+  54:	38 69 00 1c 	addi    r3,r9,28
+  58:	4c c6 31 82 	crclr   4*cr1+eq
+  5c:	48 00 00 01 	bl      5c <main+0x5c>
+  60:	81 61 00 00 	lwz     r11,0(r1)
+  64:	80 0b 00 04 	lwz     r0,4(r11)
+  68:	7c 08 03 a6 	mtlr    r0
+  6c:	83 eb ff fc 	lwz     r31,-4(r11)
+  70:	7d 61 5b 78 	mr      r1,r11
+  74:	4e 80 00 20 	blr
+##################################################
+ struct point
+        {
+            int x;
+            float y;
+        }aa,bb;
+int main(void){
+	aa.x=1;
+}
+Struct
+FileAST: 
+  Decl: aa, [], [], []
+    TypeDecl: aa, []
+      Struct: point
+        Decl: x, [], [], []
+          TypeDecl: x, []
+            IdentifierType: ['int']
+        Decl: y, [], [], []
+          TypeDecl: y, []
+            IdentifierType: ['float']
+  Decl: bb, [], [], []
+    TypeDecl: bb, []
+      Struct: point
+        Decl: x, [], [], []
+          TypeDecl: x, []
+            IdentifierType: ['int']
+        Decl: y, [], [], []
+          TypeDecl: y, []
+            IdentifierType: ['float']
+  FuncDef: 
+    Decl: main, [], [], []
+      FuncDecl: 
+        ParamList: 
+          Typename: None, []
+            TypeDecl: None, []
+              IdentifierType: ['void']
+        TypeDecl: main, []
+          IdentifierType: ['int']
+    Compound: 
+      Assignment: =
+        StructRef: .
+          ID: aa
+          ID: x
+        Constant: int, 1
+
+C:\WindRiver\workspace\ballTwo\PPC85XXe500v2gnu_SMP\ballTwo_partialImage\Debug\Objects\ballTwo\helloworld.o:     file format elf32-powerpc-vxworks
+
+
+Disassembly of section .text:
+
+00000000 <main>:
+   0:	94 21 ff e0 	stwu    r1,-32(r1)
+   4:	93 e1 00 1c 	stw     r31,28(r1)
+   8:	7c 3f 0b 78 	mr      r31,r1
+   c:	3d 20 00 00 	lis     r9,0
+  10:	39 29 00 00 	addi    r9,r9,0
+  14:	38 00 00 01 	li      r0,1
+  18:	90 09 00 00 	stw     r0,0(r9)
+  1c:	81 61 00 00 	lwz     r11,0(r1)
+  20:	83 eb ff fc 	lwz     r31,-4(r11)
+  24:	7d 61 5b 78 	mr      r1,r11
+  28:	4e 80 00 20 	blr
+##########################################################
+int main(char a,int m){
+
+    }
+ParamList
+TypeDecl
+FileAST: 
+  FuncDef: 
+    Decl: main, [], [], []
+      FuncDecl: 
+        ParamList: 
+          Decl: a, [], [], []
+            TypeDecl: a, []
+              IdentifierType: ['char']
+          Decl: m, [], [], []
+            TypeDecl: m, []
+              IdentifierType: ['int']
+        TypeDecl: main, []
+          IdentifierType: ['int']
+    Compound: 
+
+C:\WindRiver\workspace\ballTwo\PPC85XXe500v2gnu_SMP\ballTwo_partialImage\Debug\Objects\ballTwo\helloworld.o:     file format elf32-powerpc-vxworks
+
+
+Disassembly of section .text:
+
+00000000 <main>:
+   0:	94 21 ff d0 	stwu    r1,-48(r1)
+   4:	93 e1 00 2c 	stw     r31,44(r1)
+   8:	7c 3f 0b 78 	mr      r31,r1
+   c:	7c 60 1b 78 	mr      r0,r3
+  10:	90 9f 00 0c 	stw     r4,12(r31)
+  14:	98 1f 00 08 	stb     r0,8(r31)
+  18:	81 61 00 00 	lwz     r11,0(r1)
+  1c:	83 eb ff fc 	lwz     r31,-4(r11)
+  20:	7d 61 5b 78 	mr      r1,r11
+  24:	4e 80 00 20 	blr
+#########################################################
+int main(void){
+            int a=5;
+            int* ptr=&a;
+        }
+PtrDecl
+FileAST: 
+  FuncDef: 
+    Decl: main, [], [], []
+      FuncDecl: 
+        ParamList: 
+          Typename: None, []
+            TypeDecl: None, []
+              IdentifierType: ['void']
+        TypeDecl: main, []
+          IdentifierType: ['int']
+    Compound: 
+      Decl: a, [], [], []
+        TypeDecl: a, []
+          IdentifierType: ['int']
+        Constant: int, 5
+      Decl: ptr, [], [], []
+        PtrDecl: []
+          TypeDecl: ptr, []
+            IdentifierType: ['int']
+        UnaryOp: &
+          ID: a
+
+C:\WindRiver\workspace\ballTwo\PPC85XXe500v2gnu_SMP\ballTwo_partialImage\Debug\Objects\ballTwo\helloworld.o:     file format elf32-powerpc-vxworks
+
+
+Disassembly of section .text:
+
+00000000 <main>:
+   0:	94 21 ff d0 	stwu    r1,-48(r1)
+   4:	93 e1 00 2c 	stw     r31,44(r1)
+   8:	7c 3f 0b 78 	mr      r31,r1
+   c:	38 00 00 05 	li      r0,5
+  10:	90 1f 00 0c 	stw     r0,12(r31)
+  14:	38 1f 00 0c 	addi    r0,r31,12
+  18:	90 1f 00 08 	stw     r0,8(r31)
+  1c:	81 61 00 00 	lwz     r11,0(r1)
+  20:	83 eb ff fc 	lwz     r31,-4(r11)
+  24:	7d 61 5b 78 	mr      r1,r11
+  28:	4e 80 00 20 	blr
+########################################################
+int main(void){
+                return 0;
+            }
+Return
+FileAST: 
+  FuncDef: 
+    Decl: main, [], [], []
+      FuncDecl: 
+        ParamList: 
+          Typename: None, []
+            TypeDecl: None, []
+              IdentifierType: ['void']
+        TypeDecl: main, []
+          IdentifierType: ['int']
+    Compound: 
+      Return: 
+        Constant: int, 0
+
+C:\WindRiver\workspace\ballTwo\PPC85XXe500v2gnu_SMP\ballTwo_partialImage\Debug\Objects\ballTwo\helloworld.o:     file format elf32-powerpc-vxworks
+
+
+Disassembly of section .text:
+
+00000000 <main>:
+   0:	94 21 ff f0 	stwu    r1,-16(r1)
+   4:	93 e1 00 0c 	stw     r31,12(r1)
+   8:	7c 3f 0b 78 	mr      r31,r1
+   c:	38 00 00 00 	li      r0,0
+  10:	7c 03 03 78 	mr      r3,r0
+  14:	81 61 00 00 	lwz     r11,0(r1)
+  18:	83 eb ff fc 	lwz     r31,-4(r11)
+  1c:	7d 61 5b 78 	mr      r1,r11
+  20:	4e 80 00 20 	blr
+##########################################################
+struct point
+            {
+                float x;
+                float y;
+            };
+            int main(void){
+                struct point p1;
+                p1.x=1.5;
+                p1.y=1.7;
+            }
+StructRef
+FileAST: 
+  Decl: None, [], [], []
+    Struct: point
+      Decl: x, [], [], []
+        TypeDecl: x, []
+          IdentifierType: ['float']
+      Decl: y, [], [], []
+        TypeDecl: y, []
+          IdentifierType: ['float']
+  FuncDef: 
+    Decl: main, [], [], []
+      FuncDecl: 
+        ParamList: 
+          Typename: None, []
+            TypeDecl: None, []
+              IdentifierType: ['void']
+        TypeDecl: main, []
+          IdentifierType: ['int']
+    Compound: 
+      Decl: p1, [], [], []
+        TypeDecl: p1, []
+          Struct: point
+      Assignment: =
+        StructRef: .
+          ID: p1
+          ID: x
+        Constant: double, 1.5
+      Assignment: =
+        StructRef: .
+          ID: p1
+          ID: y
+        Constant: double, 1.7
+C:\WindRiver\workspace\ballTwo\PPC85XXe500v2gnu_SMP\ballTwo_partialImage\Debug\Objects\ballTwo\helloworld.o:     file format elf32-powerpc-vxworks
+
+
+Disassembly of section .text:
+
+00000000 <main>:
+   0:	94 21 ff d0 	stwu    r1,-48(r1)
+   4:	93 e1 00 2c 	stw     r31,44(r1)
+   8:	7c 3f 0b 78 	mr      r31,r1
+   c:	3d 20 00 00 	lis     r9,0
+  10:	80 09 00 00 	lwz     r0,0(r9)
+  14:	90 1f 00 08 	stw     r0,8(r31)
+  18:	3d 20 00 00 	lis     r9,0
+  1c:	80 09 00 04 	lwz     r0,4(r9)
+  20:	90 1f 00 0c 	stw     r0,12(r31)
+  24:	81 61 00 00 	lwz     r11,0(r1)
+  28:	83 eb ff fc 	lwz     r31,-4(r11)
+  2c:	7d 61 5b 78 	mr      r1,r11
+  30:	4e 80 00 20 	blr
+#############################################################
+int main(void){
+                int val=3;
+                switch(val)
+                {
+                    case 1:
+                        val++;
+                    case 2:
+                        val--;
+                    case 3:
+                        break;
+                }           
+            }
+switch
+FileAST: 
+  FuncDef: 
+    Decl: main, [], [], []
+      FuncDecl: 
+        ParamList: 
+          Typename: None, []
+            TypeDecl: None, []
+              IdentifierType: ['void']
+        TypeDecl: main, []
+          IdentifierType: ['int']
+    Compound: 
+      Decl: val, [], [], []
+        TypeDecl: val, []
+          IdentifierType: ['int']
+        Constant: int, 3
+      Switch: 
+        ID: val
+        Compound: 
+          Case: 
+            Constant: int, 1
+            UnaryOp: p++
+              ID: val
+          Case: 
+            Constant: int, 2
+            UnaryOp: p--
+              ID: val
+          Case: 
+            Constant: int, 3
+            Break: 
+
+C:\WindRiver\workspace\ballTwo\PPC85XXe500v2gnu_SMP\ballTwo_partialImage\Debug\Objects\ballTwo\helloworld.o:     file format elf32-powerpc-vxworks
+
+
+Disassembly of section .text:
+
+00000000 <main>:
+   0:	94 21 ff d0 	stwu    r1,-48(r1)
+   4:	93 e1 00 2c 	stw     r31,44(r1)
+   8:	7c 3f 0b 78 	mr      r31,r1
+   c:	38 00 00 03 	li      r0,3
+  10:	90 1f 00 08 	stw     r0,8(r31)
+  14:	80 1f 00 08 	lwz     r0,8(r31)
+  18:	90 1f 00 1c 	stw     r0,28(r31)
+  1c:	80 1f 00 1c 	lwz     r0,28(r31)
+  20:	2f 80 00 01 	cmpwi   cr7,r0,1
+  24:	41 9e 00 14 	beq-    cr7,38 <main+0x38>
+  28:	80 1f 00 1c 	lwz     r0,28(r31)
+  2c:	2f 80 00 02 	cmpwi   cr7,r0,2
+  30:	41 9e 00 14 	beq-    cr7,44 <main+0x44>
+  34:	48 00 00 1c 	b       50 <main+0x50>
+  38:	81 3f 00 08 	lwz     r9,8(r31)
+  3c:	38 09 00 01 	addi    r0,r9,1
+  40:	90 1f 00 08 	stw     r0,8(r31)
+  44:	81 3f 00 08 	lwz     r9,8(r31)
+  48:	38 09 ff ff 	addi    r0,r9,-1
+  4c:	90 1f 00 08 	stw     r0,8(r31)
+  50:	81 61 00 00 	lwz     r11,0(r1)
+  54:	83 eb ff fc 	lwz     r31,-4(r11)
+  58:	7d 61 5b 78 	mr      r1,r11
+  5c:	4e 80 00 20 	blr
+#######################################################
+int main(void){
+        int a=0,b=1;
+        a=(a==b)?8:7;
+    }
+TernaryOp
+FileAST: 
+  FuncDef: 
+    Decl: main, [], [], []
+      FuncDecl: 
+        ParamList: 
+          Typename: None, []
+            TypeDecl: None, []
+              IdentifierType: ['void']
+        TypeDecl: main, []
+          IdentifierType: ['int']
+    Compound: 
+      Decl: a, [], [], []
+        TypeDecl: a, []
+          IdentifierType: ['int']
+        Constant: int, 0
+      Decl: b, [], [], []
+        TypeDecl: b, []
+          IdentifierType: ['int']
+        Constant: int, 1
+      Assignment: =
+        ID: a
+        TernaryOp: 
+          BinaryOp: ==
+            ID: a
+            ID: b
+          Constant: int, 8
+          Constant: int, 7
+C:\WindRiver\workspace\ballTwo\PPC85XXe500v2gnu_SMP\ballTwo_partialImage\Debug\Objects\ballTwo\helloworld.o:     file format elf32-powerpc-vxworks
+
+
+Disassembly of section .text:
+
+00000000 <main>:
+   0:	94 21 ff d0 	stwu    r1,-48(r1)
+   4:	93 e1 00 2c 	stw     r31,44(r1)
+   8:	7c 3f 0b 78 	mr      r31,r1
+   c:	38 00 00 00 	li      r0,0
+  10:	90 1f 00 0c 	stw     r0,12(r31)
+  14:	38 00 00 01 	li      r0,1
+  18:	90 1f 00 08 	stw     r0,8(r31)
+  1c:	81 3f 00 0c 	lwz     r9,12(r31)
+  20:	80 1f 00 08 	lwz     r0,8(r31)
+  24:	7f 89 00 00 	cmpw    cr7,r9,r0
+  28:	40 9e 00 10 	bne-    cr7,38 <main+0x38>
+  2c:	38 00 00 08 	li      r0,8
+  30:	90 1f 00 18 	stw     r0,24(r31)
+  34:	48 00 00 0c 	b       40 <main+0x40>
+  38:	38 00 00 07 	li      r0,7
+  3c:	90 1f 00 18 	stw     r0,24(r31)
+  40:	80 1f 00 18 	lwz     r0,24(r31)
+  44:	90 1f 00 0c 	stw     r0,12(r31)
+  48:	81 61 00 00 	lwz     r11,0(r1)
+  4c:	83 eb ff fc 	lwz     r31,-4(r11)
+  50:	7d 61 5b 78 	mr      r1,r11
+  54:	4e 80 00 20 	blr
+########################################################33
+union data{
+                int n;
+                char ch;
+                double f;
+            } a, b, c;
+int main(void){
+	a.n=0;
+}
+
+Union
+FileAST: 
+  Decl: a, [], [], []
+    TypeDecl: a, []
+      Union: data
+        Decl: n, [], [], []
+          TypeDecl: n, []
+            IdentifierType: ['int']
+        Decl: ch, [], [], []
+          TypeDecl: ch, []
+            IdentifierType: ['char']
+        Decl: f, [], [], []
+          TypeDecl: f, []
+            IdentifierType: ['double']
+  Decl: b, [], [], []
+    TypeDecl: b, []
+      Union: data
+        Decl: n, [], [], []
+          TypeDecl: n, []
+            IdentifierType: ['int']
+        Decl: ch, [], [], []
+          TypeDecl: ch, []
+            IdentifierType: ['char']
+        Decl: f, [], [], []
+          TypeDecl: f, []
+            IdentifierType: ['double']
+  Decl: c, [], [], []
+    TypeDecl: c, []
+      Union: data
+        Decl: n, [], [], []
+          TypeDecl: n, []
+            IdentifierType: ['int']
+        Decl: ch, [], [], []
+          TypeDecl: ch, []
+            IdentifierType: ['char']
+        Decl: f, [], [], []
+          TypeDecl: f, []
+            IdentifierType: ['double']
+  FuncDef: 
+    Decl: main, [], [], []
+      FuncDecl: 
+        ParamList: 
+          Typename: None, []
+            TypeDecl: None, []
+              IdentifierType: ['void']
+        TypeDecl: main, []
+          IdentifierType: ['int']
+    Compound: 
+      Assignment: =
+        StructRef: .
+          ID: a
+          ID: n
+        Constant: int, 0
+C:\WindRiver\workspace\ballTwo\PPC85XXe500v2gnu_SMP\ballTwo_partialImage\Debug\Objects\ballTwo\helloworld.o:     file format elf32-powerpc-vxworks
+
+
+Disassembly of section .text:
+
+00000000 <main>:
+   0:	94 21 ff e0 	stwu    r1,-32(r1)
+   4:	93 e1 00 1c 	stw     r31,28(r1)
+   8:	7c 3f 0b 78 	mr      r31,r1
+   c:	3d 20 00 00 	lis     r9,0
+  10:	39 29 00 00 	addi    r9,r9,0
+  14:	38 00 00 00 	li      r0,0
+  18:	90 09 00 00 	stw     r0,0(r9)
+  1c:	81 61 00 00 	lwz     r11,0(r1)
+  20:	83 eb ff fc 	lwz     r31,-4(r11)
+  24:	7d 61 5b 78 	mr      r1,r11
+  28:	4e 80 00 20 	blr
+########################################################
+#pragma message "Compile Android SDK 2.0..."
+        int main(void){
+            int b=3;
+            int a;
+            a=b;
+        }
+Pragma
+FileAST: 
+  Pragma: message "Compile Android SDK 2.0..."
+  FuncDef: 
+    Decl: main, [], [], []
+      FuncDecl: 
+        ParamList: 
+          Typename: None, []
+            TypeDecl: None, []
+              IdentifierType: ['void']
+        TypeDecl: main, []
+          IdentifierType: ['int']
+    Compound: 
+      Decl: b, [], [], []
+        TypeDecl: b, []
+          IdentifierType: ['int']
+        Constant: int, 3
+      Decl: a, [], [], []
+        TypeDecl: a, []
+          IdentifierType: ['int']
+      Assignment: =
+        ID: a
+        ID: b
+
+C:\WindRiver\workspace\ballTwo\PPC85XXe500v2gnu_SMP\ballTwo_partialImage\Debug\Objects\ballTwo\helloworld.o:     file format elf32-powerpc-vxworks
+
+
+Disassembly of section .text:
+
+00000000 <main>:
+   0:	94 21 ff d0 	stwu    r1,-48(r1)
+   4:	93 e1 00 2c 	stw     r31,44(r1)
+   8:	7c 3f 0b 78 	mr      r31,r1
+   c:	38 00 00 03 	li      r0,3
+  10:	90 1f 00 0c 	stw     r0,12(r31)
+  14:	80 1f 00 0c 	lwz     r0,12(r31)
+  18:	90 1f 00 08 	stw     r0,8(r31)
+  1c:	81 61 00 00 	lwz     r11,0(r1)
+  20:	83 eb ff fc 	lwz     r31,-4(r11)
+  24:	7d 61 5b 78 	mr      r1,r11
+  28:	4e 80 00 20 	blr
+########################################################3
+int main (void){
+        int a = 3490593;
+        float b = (float)a;
+    }
+Cast
+FileAST: 
+  FuncDef: 
+    Decl: main, [], [], []
+      FuncDecl: 
+        ParamList: 
+          Typename: None, []
+            TypeDecl: None, []
+              IdentifierType: ['void']
+        TypeDecl: main, []
+          IdentifierType: ['int']
+    Compound: 
+      Decl: a, [], [], []
+        TypeDecl: a, []
+          IdentifierType: ['int']
+        Constant: int, 3490593
+      Decl: b, [], [], []
+        TypeDecl: b, []
+          IdentifierType: ['float']
+        Cast: 
+          Typename: None, []
+            TypeDecl: None, []
+              IdentifierType: ['float']
+          ID: a
+
+C:\WindRiver\workspace\ballTwo\PPC85XXe500v2gnu_SMP\ballTwo_partialImage\Debug\Objects\ballTwo\helloworld.o:     file format elf32-powerpc-vxworks
+
+
+Disassembly of section .text:
+
+00000000 <main>:
+   0:	94 21 ff d0 	stwu    r1,-48(r1)
+   4:	93 e1 00 2c 	stw     r31,44(r1)
+   8:	7c 3f 0b 78 	mr      r31,r1
+   c:	3c 00 00 35 	lis     r0,53
+  10:	60 00 43 21 	ori     r0,r0,17185
+  14:	90 1f 00 0c 	stw     r0,12(r31)
+  18:	80 1f 00 0c 	lwz     r0,12(r31)
+  1c:	10 00 02 d1 	.long 0x100002d1
+  20:	90 1f 00 08 	stw     r0,8(r31)
+  24:	81 61 00 00 	lwz     r11,0(r1)
+  28:	83 eb ff fc 	lwz     r31,-4(r11)
+  2c:	7d 61 5b 78 	mr      r1,r11
+  30:	4e 80 00 20 	blr
+############################################
+void print(const char* format,...){//不定参数函数
+            }
+EllipsisParam
+FileAST: 
+  FuncDef: 
+    Decl: print, [], [], []
+      FuncDecl: 
+        ParamList: 
+          Decl: format, ['const'], [], []
+            PtrDecl: []
+              TypeDecl: format, ['const']
+                IdentifierType: ['char']
+          EllipsisParam: 
+        TypeDecl: print, []
+          IdentifierType: ['void']
+    Compound: 
+C:\WindRiver\workspace\ballTwo\PPC85XXe500v2gnu_SMP\ballTwo_partialImage\Debug\Objects\ballTwo\helloworld.o:     file format elf32-powerpc-vxworks
+
+
+Disassembly of section .text:
+
+00000000 <print>:
+   0:	94 21 ff c0 	stwu    r1,-64(r1)
+   4:	93 e1 00 3c 	stw     r31,60(r1)
+   8:	7c 3f 0b 78 	mr      r31,r1
+   c:	90 9f 00 0c 	stw     r4,12(r31)
+  10:	90 bf 00 10 	stw     r5,16(r31)
+  14:	90 df 00 14 	stw     r6,20(r31)
+  18:	90 ff 00 18 	stw     r7,24(r31)
+  1c:	91 1f 00 1c 	stw     r8,28(r31)
+  20:	91 3f 00 20 	stw     r9,32(r31)
+  24:	91 5f 00 24 	stw     r10,36(r31)
+  28:	90 7f 00 28 	stw     r3,40(r31)
+  2c:	81 61 00 00 	lwz     r11,0(r1)
+  30:	83 eb ff fc 	lwz     r31,-4(r11)
+  34:	7d 61 5b 78 	mr      r1,r11
+  38:	4e 80 00 20 	blr
+##########################################################
