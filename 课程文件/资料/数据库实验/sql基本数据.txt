@@ -1,0 +1,4 @@
+department(dNo,dName,officeRoom,homepage)
+student(sNo,sName,sex,age,dNo)
+course(cNo,cName,cPNo,credit,dNo)
+sc(sNo,cNo,score,recordDate)

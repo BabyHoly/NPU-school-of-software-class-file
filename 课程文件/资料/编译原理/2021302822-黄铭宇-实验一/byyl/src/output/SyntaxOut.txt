@@ -1,0 +1,516 @@
+===========================================================
+Test Case 1: struct animal;
+AST Parse Tree:
+specification(
+    struct( 
+        ID:animal 
+    )
+ ) 
+===========================================================
+Test Case 2: struct animal{};
+AST Parse Tree:
+specification(
+        struct( 
+            ID:animal 
+        ) 
+ ) 
+===========================================================
+Test Case 3: struct animal; struct plant;
+AST Parse Tree:
+specification(
+    struct( 
+        ID:animal 
+    )
+    struct( 
+        ID:plant 
+    )
+ ) 
+===========================================================
+Test Case 4: struct data{int id; char ch='A'; float value; short index; char status; string description; boolean flag;};
+AST Parse Tree:
+specification(
+        struct( 
+            ID:data 
+            member(
+                namespace( 
+                    int
+                ) 
+                ID:id
+            )
+            member(
+                char 
+                ID:ch
+                value=('A'
+                )
+            )
+            member(
+                float
+                ID:value
+            )
+            member(
+                short
+                ID:index
+            )
+            member(
+                char 
+                ID:status
+            )
+            member(
+                string 
+                ID:description
+            )
+            member(
+                boolean 
+                ID:flag
+            )
+        ) 
+ ) 
+===========================================================
+Test Case 5: struct arrayTest{char a, b; short numbers[5];};
+AST Parse Tree:
+specification(
+        struct( 
+            ID:arrayTest 
+            member(
+                char 
+                ID:a
+                ID:b
+            )
+            member(
+                short
+                array(
+                    ID:numbers5
+                )
+            )
+        ) 
+ ) 
+===========================================================
+Test Case 6: struct container{double capacity; struct unit{} type;};
+AST Parse Tree:
+specification(
+        struct( 
+            ID:container 
+            member(
+                double
+                ID:capacity
+            )
+            member(
+                struct( 
+                    ID:unit 
+                ) 
+                ID:type
+            )
+        ) 
+ ) 
+===========================================================
+Test Case 7: struct device{char label; int size; struct content{} id;};
+AST Parse Tree:
+specification(
+        struct( 
+            ID:device 
+            member(
+                char 
+                ID:label
+            )
+            member(
+                namespace( 
+                    int
+                ) 
+                ID:size
+            )
+            member(
+                struct( 
+                    ID:content 
+                ) 
+                ID:id
+            )
+        ) 
+ ) 
+===========================================================
+Test Case 8: struct gadget{std::ns1::ns2 part1; std::ns3::ns4 part2;};
+AST Parse Tree:
+specification(
+        struct( 
+            ID:gadget 
+            member(
+                namespace( 
+                    std
+                    ns1
+                    ns2
+                ) 
+                ID:part1
+            )
+            member(
+                namespace( 
+                    std
+                    ns3
+                    ns4
+                ) 
+                ID:part2
+            )
+        ) 
+ ) 
+===========================================================
+Test Case 9: module project{struct task{int id;};};
+AST Parse Tree:
+specification(
+    module( 
+        ID:project 
+        member: (
+                struct( 
+                    ID:task 
+                    member(
+                        namespace( 
+                            int
+                        ) 
+                        ID:id
+                    )
+                ) 
+        )
+    )
+ ) 
+===========================================================
+Test Case 10: struct matrix{int elements[3*3]=[1, 2, 3, 4, 5, 6, 7, 8, 9];};
+AST Parse Tree:
+specification(
+        struct( 
+            ID:matrix 
+            member(
+                namespace( 
+                    int
+                ) 
+                array(
+                    ID:elements
+                    *(
+                        3 3
+                    )
+                    arrayValues(
+                        1 2 3 4 5 6 7 8 9 )
+                )
+            )
+        ) 
+ ) 
+===========================================================
+Test Case 11: struct bitwiseTest{int a = 5|3|1; int b = 6^2^4; int c = 7&5&3; int d = 8>>2<<1;};
+AST Parse Tree:
+specification(
+        struct( 
+            ID:bitwiseTest 
+            member(
+                namespace( 
+                    int
+                ) 
+                ID:a
+                value=(
+                    |(
+                        5
+                    |(
+                        31
+                    )
+                    )
+                )
+            )
+            member(
+                namespace( 
+                    int
+                ) 
+                ID:b
+                value=(
+                    ^(
+                        6
+                    ^(
+                        24
+                    )
+                    )
+                )
+            )
+            member(
+                namespace( 
+                    int
+                ) 
+                ID:c
+                value=(
+                    &(
+                        7
+                    &(
+                        53
+                    )
+                    )
+                )
+            )
+            member(
+                namespace( 
+                    int
+                ) 
+                ID:d
+                value=(
+                    >>(
+                        8 
+                    <<(
+                        2 1
+                    )
+                    )
+                )
+            )
+        ) 
+ ) 
+===========================================================
+Test Case 12: struct mathOps{int sum = 7+3-2; int prod = 6*3%4/2;};
+AST Parse Tree:
+specification(
+        struct( 
+            ID:mathOps 
+            member(
+                namespace( 
+                    int
+                ) 
+                ID:sum
+                value=(
+                    +(
+                        7 
+                    -(
+                        3 2
+                    )
+                    )
+                )
+            )
+            member(
+                namespace( 
+                    int
+                ) 
+                ID:prod
+                value=(
+                    *(
+                        6 
+                    %(
+                        3 
+                    /(
+                        4 2
+                    )
+                    )
+                    )
+                )
+            )
+        ) 
+ ) 
+===========================================================
+Test Case 13: struct unaryOps{int neg = -5, pos = +0.75, bitwise = ~1;};
+AST Parse Tree:
+specification(
+        struct( 
+            ID:unaryOps 
+            member(
+                namespace( 
+                    int
+                ) 
+                ID:neg
+                value=(
+                    -(
+                        5
+                    )
+                )
+                ID:pos
+                value=(
+                    +(
+                        0.75
+                    )
+                )
+                ID:bitwise
+                value=(
+                    ~(
+                        1
+                    )
+                )
+            )
+        ) 
+ ) 
+===========================================================
+Test Case 14: struct complexArray{int data[10] = [2|3, 4^5, 6&7, 8>>1, 10<<2, 12+1, 14-3, 16*2, 18/2, 20%3];};
+AST Parse Tree:
+specification(
+        struct( 
+            ID:complexArray 
+            member(
+                namespace( 
+                    int
+                ) 
+                array(
+                    ID:data10
+                    arrayValues(
+                        
+                        |(
+                            23
+                        ) 
+                        ^(
+                            45
+                        ) 
+                        &(
+                            67
+                        ) 
+                        >>(
+                            8 1
+                        ) 
+                        <<(
+                            10 2
+                        ) 
+                        +(
+                            12 1
+                        ) 
+                        -(
+                            14 3
+                        ) 
+                        *(
+                            16 2
+                        ) 
+                        /(
+                            18 2
+                        ) 
+                        %(
+                            20 3
+                        ) )
+                )
+            )
+        ) 
+ ) 
+===========================================================
+Test Case 15: struct example{int num = 300; float rate = 2.5e-4; char code='\b'; string desc="example"; boolean flag = true;};
+AST Parse Tree:
+specification(
+        struct( 
+            ID:example 
+            member(
+                namespace( 
+                    int
+                ) 
+                ID:num
+                value=(300
+                )
+            )
+            member(
+                float
+                ID:rate
+                value=(2.5e-4
+                )
+            )
+            member(
+                char 
+                ID:code
+                value=('\b'
+                )
+            )
+            member(
+                string 
+                ID:desc
+                value=("example"
+                )
+            )
+            member(
+                boolean 
+                ID:flag
+                value=(true
+                )
+            )
+        ) 
+ ) 
+===========================================================
+Test Case 16: module exampleModule{struct exampleStruct{std::brand::model name=2; int quantities[5]=[10, 20, 30, 40, 50]; unsigned long long result=3|4^5&6>>7+8*9/10%~11;};};
+AST Parse Tree:
+specification(
+    module( 
+        ID:exampleModule 
+        member: (
+                struct( 
+                    ID:exampleStruct 
+                    member(
+                        namespace( 
+                            std
+                            brand
+                            model
+                        ) 
+                        ID:name
+                        value=(2
+                        )
+                    )
+                    member(
+                        namespace( 
+                            int
+                        ) 
+                        array(
+                            ID:quantities5
+                            arrayValues(
+                                10 20 30 40 50 )
+                        )
+                    )
+                    member(
+                        unsigned long long
+                        ID:result
+                        value=(
+                            |(
+                                3
+                                ^(
+                                    4
+                                    &(
+                                        5
+                                        >>(
+                                            6 
+                                            +(
+                                                7 
+                                                *(
+                                                    8 
+                                                /(
+                                                    9 
+                                                %(
+                                                    10 
+                                                    ~(
+                                                        11
+                                                    )
+                                                )
+                                                )
+                                                )
+                                            )
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                    )
+                ) 
+        )
+    )
+ ) 
+===========================================================
+Test Case 17: struct science{float gravity;};
+AST Parse Tree:
+specification(
+        struct( 
+            ID:science 
+            member(
+                float
+                ID:gravity
+            )
+        ) 
+ ) 
+===========================================================
+Test Case 18: struct network{unsigned short bandwidth;};
+AST Parse Tree:
+specification(
+        struct( 
+            ID:network 
+            member(
+                unsigned short
+                ID:bandwidth
+            )
+        ) 
+ ) 
+===========================================================
+Test Case 19: struct database{unsigned long storage;};
+AST Parse Tree:
+specification(
+        struct( 
+            ID:database 
+            member(
+                unsigned long
+                ID:storage
+            )
+        ) 
+ ) 

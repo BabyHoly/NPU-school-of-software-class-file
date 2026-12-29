@@ -1,0 +1,108 @@
+1.运行SQL script建立一个小的银行数据库，account关系包含两列，用户id和账户余额。有两行数据，定期储蓄账户（id为1）和活期储蓄账户（id为2）。
+drop table account;
+create table account
+(
+   id int,
+   balance float,
+   Primary Key(id) 
+);
+
+insert into account values (1, 360.2);
+insert into account values (2, 3356.2 );
+
+
+2.开始两个PostgreSQL窗口会话。
+同时打开两个PostgreSQL窗口会话
+
+
+3.两个窗口都开始一个新事务。
+START TRANSACTION; 
+
+
+4.第二个窗口中将活期储蓄账户余额更新为455.75.
+窗口二
+update account
+set balance = 455.75
+where ID = 2;
+
+
+5.第一个窗口中将活期储蓄账户余额更新为1400，更新能否成功，解释说明，将答案写入deadlock.txt文档中。‘
+窗口一
+update account
+set balance = 1400
+where ID = 2;
+
+更新不能成功，因为窗口二进行了上锁，此时还没有释放，因此窗口一不能在此时对活期储蓄账户进行修改。
+
+
+6.第二个窗口提交事务，观察第一个窗口变化，解释说明，答案写入deadlock.txt文档中。
+窗口二
+COMMIT;
+
+窗口一更新成功，因为窗口二此时已经将事务提交，所上的锁被释放
+
+
+7.第一个窗口提交事务。
+窗口一
+COMMIT;
+
+
+8.两个窗口开始一个新事务。
+START TRANSACTION; 
+
+
+9.第二个窗口中将定期储蓄账户余额更新为2400.
+窗口二
+update account
+set balance = 2400
+where ID = 1;
+
+
+10.第一个窗口中将活期储蓄账户余额更新为2000.
+窗口一
+update account
+set balance = 2000
+where ID = 2;
+
+
+11.第一个窗口中将定期储蓄账户余额更新为1400.
+窗口一
+update account
+set balance = 1400
+where ID = 1;
+
+
+12.第二个窗口中将活期储蓄账户余额更新为1000.50.
+窗口二
+update account
+set balance = 1000.50
+where ID = 2;
+
+
+13.观察结果，试着解释原因。结果写入deadlock.txt文档中。
+ERROR: 错误:  检测到死锁
+DETAIL:  进程6964等待在事务 934上的ShareLock; 由进程8463阻塞.
+进程8463等待在事务 933上的ShareLock; 由进程6964阻塞.
+HINT:  详细信息请查看服务器日志.
+CONTEXT:  当更新关系"account"的元组(0, 3)时
+SQL 状态: 40P01
+
+窗口一和窗口二分别对活期储蓄账户和定期储蓄账户上锁，在窗口一对定期储蓄账户、窗口二对活期储蓄账户进行更新时，都在等待对方的事务完成，导致了死锁
+
+
+14.在每个窗口中查询表的数据，你观察到了什么？试做说明，将答案写入deadlock.txt文档中。
+窗口一
+select*
+from account;
+
+	ID		balance
+	1		1400
+	2		2000
+
+窗口二
+select*
+from account;
+
+ERROR: 错误:  当前事务被终止, 事务块结束之前的查询被忽略
+
+因为发生了死锁，于是系统为了纠正这种错误，强制将窗口二的事务终止，使得锁被释放，因此窗口一的更新成功了。但是窗口二的事务被系统终止了，使得其事务块结束之前的查询被忽略。

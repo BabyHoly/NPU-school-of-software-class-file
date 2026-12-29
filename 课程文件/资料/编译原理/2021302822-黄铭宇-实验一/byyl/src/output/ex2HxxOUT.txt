@@ -1,0 +1,73 @@
+/*
+WARNING: THIS FILE IS AUTO-GENERATED. DO NOT MODIFY.
+
+This file was generated from input.idl using "idltoc".
+The idltoc tool is part of the RTI Data Distribution Service distribution.
+For more information, type 'idltoc -help' at a command shell
+or consult the RTI Data Distribution Service manual.
+*/
+#ifndef input_h
+#define input_h
+
+#ifndef rti_me_cpp_hxx
+#include "rti_me_cpp.hxx"
+#endif
+
+#ifdef NDDS_USER_DLL_EXPORT
+#if (defined(RTI_WIN32) || defined(RTI_WINCE))
+/* If the code is building on Windows, start exporting symbols. */
+#undef NDDSUSERDllExport
+#define NDDSUSERDllExport __declspec(dllexport)
+#endif
+#else
+#undef NDDSUSERDllExport
+#define NDDSUSERDllExport
+#endif
+
+struct [space_ C]_DSeq;
+class [space_ C]_DTypeSupport;
+class [space_ C]_DDataWriter;
+class [space_ C]_DDataReader;
+
+class [space_ C]_D
+{
+public:
+    typedef struct [space_ C]_DSeq Seq;
+    typedef [space_ C]_DTypeSupport TypeSupport;
+    typedef [space_ C]_DDataWriter DataWriter;
+    typedef [space_ C]_DDataReader DataReader;
+
+        CDR_Long b = 20;
+
+};
+
+extern const char *[space_ C]_DTYPENAME;
+
+REDA_DEFINE_SEQUENCE_STRUCT([space_ C]_DSeq, [space_ C]_D);
+
+REDA_DEFINE_SEQUENCE_IN_C([space_ C]_DSeq, [space_ C]_D);
+
+NDDSUSERDllExport extern RTI_BOOL
+[space_ C]_D_initialize([space_ C]_D *sample)
+{
+    CDR_Primitive_init_Long(&sample->b);
+
+    return RTI_TRUE;
+}
+
+NDDSUSERDllExport extern RTI_BOOL
+[space_ C]_D_finalize([space_ C]_D *sample)
+{
+    UNUSED_ARG(sample);
+    return RTI_TRUE;
+}
+
+#ifdef NDDS_USER_DLL_EXPORT
+#if (defined(RTI_WIN32) || defined(RTI_WINCE))
+/* If the code is building on Windows, stop exporting symbols. */
+#undef NDDSUSERDllExport
+#define NDDSUSERDllExport
+#endif
+#endif
+
+#endif /* hxx */

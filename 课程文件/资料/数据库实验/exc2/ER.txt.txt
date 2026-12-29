@@ -1,0 +1,8 @@
+关系模式
+Book Title(Author,Title,ISBN,Publisher,Edition,Date of Publication,Price,Book Description,Categories)
+Publisher(Publisher Name,Address)
+Customer(Name,Mailing Address,Credit Card Number and Expiration Date,Phone Number,Email Address)
+Order( Order Number ,Customer ,Mailing Address ,Credit Card,Method of Shipment,Shipping Date,Date and Time of Order ,Price of the Order)
+Fulfilled Order(Order Number ,Date of Shipment,Tracking Number,Date of Expected Delivery, Titles Shipped and their Quantity)
+Promotion(Books being Promoted,Percentage Discount Points,Duration of Promotion )
+

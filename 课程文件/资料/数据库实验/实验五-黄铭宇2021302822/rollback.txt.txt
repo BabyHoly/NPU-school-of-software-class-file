@@ -1,0 +1,102 @@
+
+1.运行SQL script建立一个小的银行数据库，account关系包含两列，用户id和账户余额。有两行数据，定期储蓄账户（id为1）和活期储蓄账户（id为2）。
+create table account
+(
+   id int,
+   balance float,
+   Primary Key(id) 
+);
+
+insert into account values (1, 360.2);
+insert into account values (2, 3356.2 );
+
+
+2．开始一个新事务。
+START TRANSACTION;
+
+
+3．查询活期储蓄账户余额，将查询结果拷贝到rollback.txt文档中。
+select balance
+from account
+where ID = 2;
+
+ balance
+ 3356.2
+
+
+4．删除定期和活期两个储蓄账户，将SQL语句拷贝到rollback.txt文档中。
+delete from account
+where ID = 1;
+
+delete from account
+where ID = 2;
+
+
+5．查询两个账户的信息，将结果拷贝入rollback.txt文档中。
+select *
+from account
+where ID in(1,2)
+
+结果为空
+
+
+6．回滚事务。
+ROLLBACK;
+
+
+7．查询两个账户的余额，将结果拷贝入rollback.txt文档中。
+select *
+from account
+where ID in (1,2);
+
+1	360.2
+2	3356.2
+
+
+8．开始一个新事务。
+START TRANSACTION; 
+
+
+9．删除定期储蓄账户，将SQL语句拷贝入rollback.txt文档中。
+delete from account
+where ID = 1;
+
+
+10．查询表account的所有行，将结果拷贝入rollback.txt文档中。
+select*
+from account;
+
+2	3356.2
+
+
+11．提交事务。
+COMMIT;
+
+
+12．尝试回滚刚刚提交的事务。查询表中存储的值。解释说明事务提交和回滚产生的不同影响。将结果写入rollback.txt文档中。
+ROLLBACK；
+
+警告:  没有事物在运行中
+ROLLBACK
+
+
+select*
+from account;
+
+2	3356.2
+
+事务提交将使事务的更改永久保存到数据库中，而事务回滚则将撤销事务的更改，使数据库返回到执行事务之前的状态。事务提交会产生持久性、数据一致性和并发控制的影响，而事务回滚会产生数据回退、并发控制和数据一致性的影响。
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,100 @@
+一、
+1）Scenario A:
+问题：
+不正确的隔离级别：使用了"读已提交"（read committed）的隔离级别，这可能导致数据不一致。
+确认信息位置不正确：用户在事务提交前就接收到了确认信息。
+不正确的事务边界：事务边界的范围不正确。
+解决方案：
+隔离级别应该升级为"可重复读"（repeatable read）或"串行化"（serializable），以保证数据的一致性。
+确认信息应该在事务提交后进行显示，以确保事务的持久性。
+事务的边界应适时设置，将相应的操作放在正确的事务内。
+2）Scenario B:
+问题：
+未正确设置事务边界。
+解决方案：
+在每个操作前后正确设置事务边界，以确保每个操作的原子性。
+3）Scenario C:
+问题：
+使用了最高级别的隔离级别"串行化"，可能导致并发性能降低。
+解决方案：
+使用合适的隔离级别（如"可重复读"），以平衡并发性能和数据一致性。
+
+正确操作顺序：
+William:
+ATM prompts user for operation.
+William chooses Deposit into Savings.
+Begin transaction.
+ATM prompts user for amount.
+William enters 400.
+Select balance of savings.
+savings_balance = savings_balance + $400.
+Update savings balance in database.
+End transaction.
+ATM displays confirmation of deposit.
+ATM prompts user for operation.
+William chooses transfer from checking to savings.
+Begin transaction.
+ATM prompts user for amount.
+William enters 300.
+Select the checking balance.
+checking_balance = checking_balance - $300.
+Select the savings balance.
+savings_balance = savings_balance + $300.
+Update savings balance in database.
+Update checking balance in database.
+End transaction.
+ATM displays confirmation of transfer.
+ATM prompts user for operation.
+William chooses no more operations.
+End transaction.
+
+Julie:
+ATM prompts user for operation.
+Julie chooses Deposit into Checking.
+Begin transaction.
+ATM prompts user for amount.
+Julie enters 500.
+Select balance of checking.
+checking_balance = checking_balance + $500.
+Update checking balance in database.
+End transaction.
+ATM displays confirmation of deposit.
+ATM prompts user for operation.
+Julie chooses withdrawal from savings.
+Begin transaction.
+ATM prompts user for amount.
+Julie enters 100.
+Select the savings balance.
+savings_balance = savings_balance - $100.
+Update savings balance in database.
+End transaction.
+ATM displays confirmation of withdrawal.
+ATM prompts user for operation.
+Julie chooses no more operations.
+End transaction.
+
+
+
+
+
+
+二、
+源代码见MovieTransaction.java
+
+1.解释事务何时开始，何时结束：
+
+     事务开始： 
+           每个用户的事务在其选择观看电影后开始。
+     事务结束：
+           如果用户未确认订单并付款，则事务在用户确认取消订单或超过电影开始前30分钟后结束。
+           如果用户确认订单并付款，则事务在订单确认并向数据库提交付款信息后结束。
+
+2.解释为何如此设置事务边界：
+
+       通过为每个步骤创建一个事务，我们能够将每个用户的操作隔离开来，并确保多个用户之间的操作不会干扰彼此。这样可以确保用户在一个步骤中的操作不会影响到其他用户在同一步骤中的操作。
+       对于需要查询和显示信息的步骤，我们使用"读已提交"（Read Committed）隔离级别。这样，每个用户在执行查询时都会读取到其他已提交事务的最新数据，并避免脏读。
+       对于用户输入购票张数和确认订单并付款的步骤，我们使用"可重复读"（Repeatable Read）隔离级别。这样，每个用户在这两个步骤中所读取的数据将保持一致，并避免不可重复读和幻读的问题。
+
+3.解释为何你的隔离等级能够确保所有用户看到一致的数据视图：
+       使用"读已提交"隔离级别的查询步骤，可以确保每个用户查询到的数据是其他已提交事务的最新数据，从而避免脏读的情况。
+       使用"可重复读"隔离级别的购票和确认订单步骤，可以确保每个用户在这两个步骤中所读取的数据是一致的，不会受到其他并发操作的影响，从而避免了不可重复读和幻读的问题。

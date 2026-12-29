@@ -1,0 +1,148 @@
+1.运行SQL script建立一个小的银行数据库，account关系包含两列，用户id和账户余额。有两行数据，定期储蓄账户（id为1）和活期储蓄账户（id为2）。
+drop table account;
+create table account
+(
+   id int,
+   balance float,
+   Primary Key(id) 
+);
+
+insert into account values (1, 360.2);
+insert into account values (2, 3356.2 );
+
+
+2.开始两个PostgreSQL窗口会话。
+同时打开两个PostgreSQL窗口会话
+
+3.两个窗口都开始一个新事务。
+START TRANSACTION; 
+
+
+4.第一个窗口，将活期储蓄账户余额更改为455.66。
+update account
+set balance = 455.66
+where ID = 2;
+
+
+5.第一个窗口，查询account关系所有行，结果拷贝入isolation.txt文档中，用序号标识出数据来自于窗口一。
+窗口1
+select*
+from account;
+
+	1		360.2
+	2		455.66
+
+
+6.第二个窗口，查询account关系所有行，结果拷贝入isolation.txt文档中，用序号标识出数据来自于窗口二。
+窗口二
+select*
+from account;
+
+	1		360.2
+	2		3356.2
+
+
+7.第一个窗口，提交事务。
+
+窗口一：commit;
+
+
+8.第二个窗口，查询account表所有行，结果拷贝入isolation.txt文档中，用序号标识出数据来自于窗口二。窗口一的数据更新是否生效？为什么？将解释部分写入isolation.txt文档中。
+窗口二
+select*
+from account;
+
+	1		360.2
+	2		455.66
+窗口一更新数据生效
+因为一个事务从开始直到提交之前，所做的任何修改对其他事务都是不可见的。
+
+
+9.第二个窗口，提交事务。
+窗口二
+COMMIT;
+
+
+10.两个窗口都开始一个新事务。
+START TRANSACTION; 
+
+
+11.第二个窗口设置事务隔离等级为串行化，将SQL语句写入isolation.txt文档中。
+SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+
+
+12.第一个窗口，设置活期储蓄账户余额为1400。
+窗口一
+update account
+set balance = 1400
+where ID = 2;
+
+
+13.第二个窗口，设置定期储蓄账户余额为1。
+窗口二
+update account
+set balance = 1
+where ID = 1;
+
+
+14.在两个窗口内查询account关系的所有行。用序号标识出数据来源于窗口一或二。
+select*
+from account;
+
+窗口一
+                ID		balance
+	1		105.59
+	2		1400
+
+窗口二
+                ID		balance
+	1		1
+	2		455.66
+
+
+15.第一个窗口，提交事务。
+窗口一
+COMMIT；
+
+
+16.第二个窗口，查询account关系所有行。活期储蓄账户值是否更新？为什么？第一个窗口的定期储蓄账户值是否更新？为什么？将解释语句写入isolation.txt文档中。
+窗口二
+select*
+from account;
+
+	ID	balance
+	2	455.66
+	1	1
+
+窗口一
+                ID	balance
+	2	1400
+	1	360.2
+
+窗口二的活期储蓄账户值未更改。
+窗口一的定期储蓄账户值未更改。
+因为我们将窗口二设置为了串行化隔离等级，可以防止事务2看见事务1做出的更改。
+
+17.第二个窗口提交事务。在两个窗口查询数据。将结果拷贝入isolation.txt文档中，用序号标识出数据来源，并解释产生为何会产生此结果。将答案拷贝入isolation.txt文档中。
+窗口二	
+COMMIT;
+
+窗口一
+select*
+from account;
+
+	ID		balance
+	1		1
+	2		1400
+
+窗口二
+select*
+from account;
+	
+	ID		balance
+	1		1
+	2		1400
+
+窗口一和二中两个ID相同，在窗口一中更改了定期储蓄账户的值，使其变成了在窗口二中设置的值1，同理窗口二中的货期储蓄账户也是如此。
+因为事务2结束后，所设置的串行化隔离也随之结束，当前所有的事务都已经提交。并且数据库为用户提供了稳定的视图，导致了窗口一和二的统一。
+

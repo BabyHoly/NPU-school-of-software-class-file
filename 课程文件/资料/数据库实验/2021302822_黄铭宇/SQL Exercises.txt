@@ -1,0 +1,534 @@
+department(dNo,dName,officeRoom,homepage)
+student(sNo,sName,sex,age,dNo)
+course(cNo,cName,cPNo,credit,dNo)
+sc(sNo,cNo,score,recordDate)
+
+Query
+一、单表
+（1）查询所有年龄大于等于20岁的学生学号、姓名；
+SELECT sno,sname
+FROM student
+where age>=20
+
+（2）查询所有姓钱的男生学号、姓名、出生年份；
+SELECT sno,sname,2023-age
+FROM student
+where sname like'钱%'
+
+（3）查询所有学分大于3的课程名称；
+SELECT cname
+FROM course
+where credit>3
+
+（4）查询所有没有被分配到任何学院的学生姓名；
+SELECT sname
+FROM student
+where dno is null
+
+（5）查询所有尚未设置主页的学院名称。
+SELECT dname
+FROM department
+where homepage is null
+
+
+二、聚集
+（1）查询各个学院的平均年龄；
+SELECT dno,avg(age)
+FROM student 
+group by dno
+
+（2）查询每个学生选修课程的平均分；
+SELECT sno,avg(score)
+FROM sc
+group by sno
+
+（3）查询各课程的平均分；
+SELECT cno,avg(score)
+FROM sc
+group by cno
+
+（4）查询各学院开设的课程门数；
+SELECT dno,count(distinct cno)
+FROM course
+group by dno
+
+（5）查询各门课程选修人数。
+SELECT cno,count(distinct sno)
+FROM sc
+group by cno
+
+三、多表
+（1）查询“信息学院”所有学生学号与姓名；
+1
+SELECT department.dname,student.sno,student.sname
+FROM department,student
+where department.dname='信息学院' and
+      student.dno = department.dno
+  
+2    
+select sno,sname
+from student
+where dno in
+			(select dno
+			from department
+			where dname='信息学院')
+
+（2）查询“软件学院”开设的所有课程号与课程名称；
+select cno,cname
+from course
+where dno in
+	(select dno
+	from department
+	where dname='软件学院')
+
+（3）查询与“陈丽”在同一个系的所有学生学号与姓名；
+select sno,sname
+from student
+where dno in
+	(select dno
+	from student
+	where sname='陈丽')
+      
+（4）查询与“张三”同岁的所有学生学号与姓名；
+select sno,sname
+from student
+where age in
+	(select age
+	from student
+	where sname='张三')
+
+（5）查询与“张三”同岁且不与“张三”在同一个系的学生学号与姓名；
+select sno,sname
+from student
+where age in
+	(select age
+	from student
+	where sname='张三')and
+	dno not in
+	(select dno
+	from student
+	where sname='张三')
+	
+（6）查询学分大于“离散数学”的所有课程名称；
+select cname
+from course
+where credit>
+(select credit
+from course
+where cname='离散数学')
+
+（7）查询选修了课程名为“组合数学”的学生人数；
+select count(distinct sno)
+from sc
+where cno in
+(select cno
+from course
+where cname='组合数学')
+
+（8）查询没有选修“离散数学”的学生姓名；
+select distinct sname
+from student
+where sno in
+	(select sno
+	from sc
+	where cno not in
+		(select cno
+		from course
+		where cname='离散数学')
+	 )
+
+（9）查询与“算法设计与分析”、“移动计算”学分不同的所有课程名称；
+select cname
+from course
+where credit not in
+    (select credit
+	from course
+	where cname in ('算法设计与分析','移动计算')
+	 )
+
+（10）查询平均分大于等于90分的所有课程名称；
+select cname
+from course
+where cno in
+	(select cno
+	from sc
+	group by cno
+	having avg(score)>90)
+
+（11）查询选修了“离散数学”课程的所有学生姓名与成绩；
+select student.sname,sc.score
+from student,sc
+where student.sno=sc.sno and sc.cno=
+		(select cno
+		from course
+		where cname='离散数学')
+
+（12）查询“王兵”所选修的所有课程名称及成绩；
+select course.cname,sc.score
+from course,sc
+where course.cno=sc.cno and sc.sno in
+(select sno
+from student
+where sname='王兵')
+
+（13）查询所有具有不及格课程的学生姓名、课程名与成绩；
+select student.sname,course.cname,sc.score
+from student,course,sc
+where course.cno=sc.cno and
+	  student.sno=sc.sno and
+	  score<60
+
+（14）查询选修了“文学院”开设课程的所有学生姓名；
+select distinct student.sname
+from student,sc
+where student.sno=sc.sno and
+      sc.cno in
+			(select cno
+			from course
+			where dno in
+						(select dno
+						from department
+						where dname='文学院'))
+（15）查询“信息学院”所有学生姓名及其所选的“信息学院”开设的课程名称。
+select student.sname,course.cname
+from student,course,sc
+where student.sno=sc.sno and
+      course.cno=sc.cno and
+	  student.dno=(select dno
+				   from department
+				   where dname='信息学院') and
+      course.dno=(select dno
+				   from department
+				   where dname='信息学院')
+
+四、综合
+（1）查询所有学生及其选课信息（包括没有选课的学生）；
+select student.*,sc.*
+from student left outer join sc on (student.sno=sc.sno)
+
+（2）查询“形式语言与自动机”先修课的课程名称；
+select c1.cname,c2.cname
+from course c1,course c2
+where c1.cpno=c2.cno and
+      c1.cname='形式语言与自动机'
+
+（3）查询“形式语言与自动机”间接先修课课程名称；
+select c1.cname,c2.cname,c3.cname
+from course c1,course c2,course c3
+where c1.cpno=c2.cno and
+      c2.cpno=c3.cno and
+      c1.cname='形式语言与自动机'
+
+（4）查询先修课为编译原理的课程名称；
+select c1.cname,c2.cname
+from course c1,course c2
+where c1.cpno=c2.cno and
+      c2.cname='编译原理'
+
+（5）查询间接先修课为离散数学的课程名称；
+select c1.cname,c3.cname
+from course c1,course c2,course c3
+where c1.cpno=c2.cno and
+      c2.cpno=c3.cno and
+      c3.cname='离散数学'
+（6）查询所有没有先修课的课程名称；
+select c1.cname
+from course c1
+where c1.cpno is null
+      
+（7）查询所有没选修“形式语言与自动机”课程的学生姓名；
+select sname
+from student
+where not exists(select *
+				 from sc
+				 where sc.sno=student.sno and
+				       cno=(select cno
+						    from course
+						    where cname='形式语言与自动机'))
+      
+（8）查询仅仅选修了离散数学一门课程的学生姓名；
+select sname
+from student
+where sno in (select sno
+           from sc
+           where cno=(select cno
+		              from course
+		              where cname='离散数学')
+           except
+           select sno
+           from sc
+           where cno not in (select cno
+		               from course
+		               where cname='离散数学'))
+
+
+（9）查询所有选修了“形式语言与自动机”但没选修其先修课的学生姓名；
+select sname
+from student
+where sno in (select sno
+           from sc
+           where cno=(select cno
+		              from course
+		              where cname='形式语言与自动机')
+           except
+           select sno
+           from sc
+           where cno not in (select cpno
+		               from course
+		               where cname='形式语言与自动机'))
+（10）查询选修课程总学分大于等于28的学生姓名及其选修课程总学分；
+select student.sname,sum(course.credit)
+from sc left outer join student on(sc.sno=student.sno)left outer join course on(sc.cno=course.cno)
+group by student.sno
+having sum(course.credit)>=28
+
+（11）查询选修了3门以上课程且成绩都大于85分的学生学号与姓名；
+select student.sno,student.sname
+from student left outer join sc on(student.sno=sc.sno)left outer join course on (sc.cno=course.cno)
+group by student.sno
+having count(sc.cno)>3 and min(score)>85
+
+（12）查询恰好选修了3门课并且都及格的学生姓名；
+select student.sname
+from student left outer join sc on(student.sno=sc.sno)left outer join course on (sc.cno=course.cno)
+group by student.sno
+having count(sc.cno)=3 and min(score)>60
+
+（13）查询人数多于6的学院名称及其学生人数；
+select department.dname,count(student.sno)
+from student left outer join department on(student.dno=department.dno)
+group by department.dname
+having count(student.sno)>6 
+
+（14）查询平均成绩高于王兵的学生姓名；
+select student.sname
+from student left outer join sc on(student.sno=sc.sno)
+group by student.sname
+having avg(score)>(select avg(score)
+				   from student left outer join sc on(student.sno=sc.sno)
+				   where sname='王兵') 
+
+（15）查询所有选修了离散数学并且选修了编译原理课程的学生姓名；
+select sname
+from student left join sc on(student.sno=sc.sno) left join course on(sc.cno=course.cno)
+where course.cname='离散数学'
+intersect
+select sname
+from student left join sc on(student.sno=sc.sno) left join course on(sc.cno=course.cno)
+where course.cname='编译原理'
+
+（16）查询软件学院离散数学课程平均分；
+select avg(sc.score)
+from sc left outer join course on(sc.cno=course.cno) left outer join department on(department.dno=course.dno)
+where department.dname='软件学院' and course.cname='离散数学'
+
+（17）查询年龄与“软件学院”所有学生年龄都不相同学生姓名及其年龄和学院；
+select student.sname,student.age,department.dname
+from student left outer join department on(student.dno=department.dno)
+where student.age not in(select age
+						 from student left outer join department on(student.dno=department.dno)
+						 where department.dname='软件学院')
+
+
+（18）查询各学院选修同一门课人数大于4的学院、课程及选课人数；
+select department.dname,course.cname,v.countOf  
+from course,department,
+    (select dno,cno,count(student.sno)  
+    from student, sc  
+    where student.sno=sc.sno  
+    group by department.dno,course.cno  
+    having count(sc.sno)>4)
+    as v(dno,cno,countOf)  
+ where course.cno=v.cno and departmet.dno=v.dno
+
+（19）查询仅仅选修了“高等数学”一门课程的学生姓名；（学号、姓名及所在学院名称）
+select student.sno,student.sname,department.dname
+from student left outer join department on(student.dno=department.dno)
+where sno in (select sno
+           from sc
+           where cno=(select cno
+		              from course
+		              where cname='高等数学')
+           except
+           select sno
+           from sc
+           where cno not in (select cno
+		               from course
+		               where cname='高等数学'))
+
+（20）查询平均学分积小于70分的学生姓名。
+select distinct student.sname
+from student left outer join sc on(student.sno=sc.sno) left outer join course on(sc.cno=course.cno)
+group by student.dno,student.sname
+having avg(credit)<70
+
+（21）查询选修了“信息学院”开设全部课程的学生姓名。
+select student.sname
+from student
+where not exists
+    (select *
+     from course   
+     where not exists
+             (select *
+              from sc
+              where sc.sno=student.sno and sc.cno=course.cno )  
+      and course.dno=
+                 (select department.dno
+                  from department
+                  where department.dName='信息学院')
+    )
+
+（21）查询选修了“杨佳伟”同学所选修的全部课程的学生姓名。
+select sname
+from  student
+where sno in
+    (select sno
+     from sc sc1
+     where not exists
+        (select *
+         from sc sc2
+         where sc2.sno=
+                     (select sno
+                      from student
+                      where sname='杨佳伟')
+         and not exists
+                 (select *
+                  from sc sc3
+                  where sc3.sno=sc1.sno and
+                        sc3.cno=sc2.cno)))
+
+
+
+五、DDL练习
+1、创建2张表，信息如下：
+      图书（编号，书名，作者，ISBN，出版社编号，版本，出版日期）。主码为编号，ISBN唯一。出版社编号为外码，参照出版社编号。
+      出版社（编号，名称，地址，电话）。主码为编号。
+要求：(1)创建表的同时创建约束；
+create table book
+(bno char(30) primary key,      
+ bname char(30),             
+ author char(30),              
+ ISBN char(30) unique,              
+ Pnumber char(30), 
+ vs  char(30),
+ date char(30) ,                
+ foreign key(Pnumber) references press(Pnumber)   
+);
+create table press
+(Pnumber char(30)primary key,   
+ pname   char(30),               
+ address char(30),               
+ phone  char(30)               
+);
+
+      (2)删除所创建的表;
+drop table book cascade;
+drop table press cascade;
+
+      (3)重新创建表，在表创建之后增加约束。
+create table book
+(bno char(30),      
+ bname char(30),             
+ author char(30),              
+ ISBN char(30),              
+ Pnumber char(30), 
+ vs  char(30),
+ date char(30)
+);
+
+create table press
+(Pnumber char(30),  
+ pname   char(30),               
+ address char(30),               
+ phone  char(30)               
+);
+
+alter table press
+add primary key(Pnumber);
+
+alter table book
+add primary key(bno),
+add unique(ISBN),
+add foreign key(Pnumber) references press(Pnumber);
+
+2、
+(1)分别向两张表中各插入2行数据。
+insert
+into press(pnumber,pname,address,phone)
+values('a01','西工大出版社','西安','10086');
+
+insert
+into press(pnumber,pname,address,phone)
+values('a02','西大工出版社','安西','10087');
+
+insert
+into book(bno,bname,author,ISBN,Pnumber,vs,date)
+values('1','数学','张','123456','a01','1','2023.5.7');
+
+insert
+into book(bno,bname,author,ISBN,Pnumber,vs,date)
+values('2','语文','王','123457','a02','2','2023.5.6');
+
+(2)将其中一个出版社地址变更一下。
+update press
+set address='西北'
+
+(3)删除所插入数据。
+delete 
+from book;
+
+delete
+from press
+
+3、
+(1)创建一个软件学院所有选修了“离散数学”课程的学生视图，并通过视图插入一行数据。
+create view v(sno,sname)
+as
+select sno,sname,dno
+from student
+where student.sno in
+(   select sno
+    from sc
+    where cno in
+    (   select cno
+        from course
+        where cname='离散数学'
+    )
+)
+and dno in
+(       select dno
+        from department
+        where dname='软件学院'
+);
+insert
+into v(sno,sname)
+values('202357','坤坤');
+(2)创建一个各门课程平均分视图。
+create view v2(cno,cname,avgscore)
+as
+select sc.cno,course.cname,avg(score)
+from sc,course
+where sc.cno=course.cno
+group by sc.cno,course.cname
+
+4、创建一张学生平均成绩表s_score(sNo,sName,avgscore),并通过子查询插入所有学生数据。
+create table s_score
+(
+    sNo char(30),
+    sName varchar(30),
+    avgscore int
+);
+insert
+into s_score
+select student.sno,student.sname,avg(sc.score)
+from sc,student
+where sc.sno=student.sno
+group by student.sno,student.sname
+
+DCL
+尝试将多条SQL语句组成一个事务执行，体验提交和回滚操作。
+
+
+
+
+

@@ -1,0 +1,12 @@
+module space {
+    struct A {
+        short a = 10;
+        long b = 20;
+    };
+
+    struct B {
+        long c = 100;
+        A d;
+        double e = 50.5;
+    };
+};

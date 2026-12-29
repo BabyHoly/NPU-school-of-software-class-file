@@ -1,0 +1,7 @@
+module space{
+    module C{
+        struct D{
+            long b=20;
+        };
+    };
+};

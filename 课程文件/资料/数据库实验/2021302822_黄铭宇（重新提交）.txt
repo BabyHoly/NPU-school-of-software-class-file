@@ -1,0 +1,50 @@
+3.
+(1)表示在关系Employee中选择NumChildren>=2和EmpName中带有字符a这两个条件同时成立的元组
+ID	EmpName	NumChildren
+1	Anupam	                3
+6	Fernando  	2
+7	Gorbachev	4
+8	Heather	                2
+9	Inga	                8
+
+(2)
+EmpName	NumChildren
+Anupam	                3
+Boyd	                5
+Chang	                0
+Durai	                1
+Enrico	                2
+Fernando	                2
+Gorbachev	4
+Heather	                2
+Inga	                8
+ 因为相减的两个关系集合中他们的属性不相同，第一个关系中的属性为EmpName和NumChildren，而第二个关系中的属性为DependentName和Age,但是对应的数据类型相同，因此相减之后为被减关系集合的全集
+
+(3)这个操作无法执行
+因为两个关系之间进行并操作要求两个关系中的属性全相同，Employee关系中的属性为ID、EmpName和NumChildren，而Dependent关系中的属性为DependentName和Age,两个关系中的属性不全相同，因此这个操作无法执行
+
+
+
+6.
+CALL表的primary key是(FromAreaCode, FromNum, ToAreaCode, ToNum, CallStartTime)因为这个属性组合可以唯一地标识出每个从特定号码到另一个特定号码在特定时间内所发生的通话。这个主键没有冗余，而且是最小化的属性组合，可以唯一标识出每个通话。
+CALL表中不存在能提供唯一标识每个通话的alternate key.但是(FromNum, CallStartTime)的组合可以视为一个潜在的备用键。这是因为每个号码在特定的时间内只能打一次电话，这个组合可以唯一标识每个来自某个特定号码在某个特定时间内的通话。但是，有可能有多个号码在同一时间内打电话，因此这个备用键并不能唯一标识出所有通话。
+
+
+
+
+7.
+查询1
+SELECT call.ToAreaCode, EXTRACT(hour FROM call.callStartTime) AS hour, COUNT(*) AS count
+FROM call 
+JOIN location ON call.ToAreaCode = location.AreaCode
+WHERE location.city = 'San Francisco' AND call.callStartTime BETWEEN '1989-10-17 12:00:00' AND '1989-10-17 22:00:00'
+GROUP BY call.ToAreaCode, hour
+ORDER BY count DESC;
+
+查询2
+SELECT DISTINCT c.ToAreaCode
+FROM CALL c
+WHERE c.CallStartTime BETWEEN '1989-10-17 18:00:00' AND '1989-10-17 18:59:59'
+  AND c.Status = 'f'
+GROUP BY c.ToAreaCode
+HAVING SUM(case when c.Status = 'f' then 1 else 0 end) > 2 * SUM(case when c.Status = 's' then 1 else 0 end);

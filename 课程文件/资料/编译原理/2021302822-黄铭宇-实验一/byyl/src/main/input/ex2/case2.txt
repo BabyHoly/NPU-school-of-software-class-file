@@ -1,0 +1,23 @@
+module space{
+	struct A{
+        short i1 = 15;
+        int16 i2 = 25;
+        long i3 = 305;
+        int32 i4 = 405;
+        long long i5 = 5005;
+        int64 i6 = 6005;
+        unsigned short i7 = 75;
+        uint16 i8 = 85;
+        unsigned long i9 = 905;
+        uint32 i10 = 1005;
+        unsigned long long i11 = 11005;
+        uint64 i12 = 12005;
+        char c0 = 'c';
+        string c1 = "ghi";
+        boolean c2 = true;
+        float c3 = 30.503f;
+        double c4 = 46.468d;
+        long double c5 = 24.470d;
+        short arr[10] = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18];
+	};
+};

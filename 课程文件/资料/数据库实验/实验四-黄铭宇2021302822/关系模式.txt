@@ -1,0 +1,153 @@
+1.
+  For each strong entity type E. Create a new table. Include as its columns, all the simple attributes and simple components of the composite attributes of E. Identify the primary key and the alternate keys. Do not include any multi-valued attribute as a key. If the only unique field of an entity is a multi-valued attribute, introduce an artificial primary key field.
+
+Book(Title, ISBN, Edition, DateOfPublication, Price, Description)
+PK(ISBN)
+
+Author(AuthorName, Author_id)
+PK(Author_id)
+
+Publisher(Publisher_id, PublisherName, Address)
+PK(Publisher_id)
+AK(PublisherName,Address)
+
+Customer(Customer_id, FirstName,MiddleName,LastName, MailAddress, CreditNumberandExpirationDate, PhoneNumber, EmailAddress)
+PK(Customer_id)
+AK(CreditNumberandExpirationDate)
+
+Shipment(DateOfShipment, TrackingNumber, DateOfExpectedDelivery)
+PK(TrackingNumber)
+
+Order(OrderNumber,MailingAddress,MethodOfShipment,DateAndTimeOfOrder,TotalPriceOfTheOrder)
+PK(OrderNumber)
+
+Promotion(Promotion_id, PercentageDiscountPoints, StartDate, EndDate)
+PK(Promotion_id)
+
+Category(CategoryID, CategoryName)
+PK(CategoryID)
+AK(CategoryName)
+
+2. 
+  For each weak entity W that is associated with only one 1:1 identifying owner relationship. Identify the table T of the owner entity type. Include as columns of T, all the simple attributes and simple components of the composite attributes of W.
+
+      无对应类型
+
+3. 
+   For each weak entity W that is associated with a 1:N or M:N identifying relationship, or participates in more than one relationship. Create a new table T. Include as its columns, all the simple attributes and simple components of the composite attributes of W. Form the primary key of T as follow: In the case of a 1:N owner relationship, by including as a foreign key in T, the primary key of the owner entity. The primary key of T is the combination of W's partial key and the foreign key. In the case of a M:N owner relationship, by creating a new column that will hold unique values. (In this case, the association between the weak entity and its owner entity will be specified in Step 6.)
+
+LineItem(ISBN，OrderNumber, TrackingNumber, Quantity, TotalPrice)
+PK(OrderNumber,ISBN)
+FK(ISBN)->Book(ISBN)
+FK(OrderNumber)->Order(OrderNumber)
+FK(TrackingNumber)->Shipment(TrackingNumber)
+
+4. 
+  For each binary 1:1 relationship type R. Identify the tables S and T of the participating entity types. Choose S (preferably the one with total participation). Include as foreign key in S, the primary key of T. Include as Columns of S, all the simple attributes and simple components of the composite attributes of R.
+
+         无对应关系类型
+
+5.
+   For each binary 1:N relationship type R. Identify the table S (at the N-side) and T of the participating entities. Include as a foreign key in S, the primary key of T. Include as columns of S, all the simple attributes and simple components of composite attributes of R.
+
+Book(Title, ISBN, Edition, DateOfPublication, Price, Description,Publisher_id)
+PK(ISBN)
+FK(Publisher_id)->Publisher(Publisher_id)
+
+Order(OrderNumber, MailingAddress, MethodOfShipment, DateAndTimeOfOrder, TotalPriceOfTheOrder, Customer_id)
+PK(OrderNumber)
+FK(Customer_id)->Customer(Customer_id)
+
+6.
+  For each N-ary relationship (including binary N:M relationship) type R. Create a new table T. Include as columns of T, all the simple attributes and simple components of composite attributes of R. Include as foreign keys, the primary keys of the participating (strong or weak) entity types. Specify as the primary key of T, the list of foreign keys.
+
+BookAuthor(ISBN, Author_id)
+PK(ISBN,Author_id)
+FK(ISBN) -> Book(ISBN)
+FK(Author_id) -> Author(Author_id)
+
+BookCategory(ISBN, CategoryID)
+PK(ISBN,CategoryID)
+FK(ISBN) -> Book(ISBN)
+FK(CategoryID) -> Category(CategoryID)
+
+BookPromotion(ISBN, Promotion_id)
+PK(ISBN, Promotion_id)
+FK(ISBN) -> Book(ISBN)
+FK(Promotion_id) -> Promotion(Promotion_id)
+
+7.
+   For each multi-valued attribute A. Create a new table T. Include as columns of T, the simple attribute or simple components of the attribute A. In table T, include as foreign key, the primary key of the entity or relationship type that has A. Specify as the primary key of T, the foreign key and the columns corresponding to A.
+        
+            强实体Promotion中存在多值属性Duration，在新表Duration中储存该复合属性，并保留Promotion中的外键
+
+Duration(Promotion_id,StartDate,EndDate)
+PK(Promotion_id,StartDate,EndDate)
+FK(Promotion_id)->Promotion(Promotion_id)
+
+8.
+ For each specialization with disjoint subclasses. Create a new table Ti for each subclass Si. Include as columns of Ti, the simple attributes and simple component attributes of the superclass. Include as columns of Ti, the simple attributes and simple component attributes specific to Si. Identify the primary key.
+       
+              无对应类型
+
+9.
+   For each specialization with overlapping subclasses. Create a new table O for the superclass. Include as columns of O, the simple attributes and the simple component attributes of the superclass. Identify its primary key and alternate keys. Create a new table Ti for each subclass Si. Include as columns of Ti, the simple attributes and simple component attributes specific to Si. Include as a foreign key in Ti (to be part of the primary key of Ti), the primary key of O.
+       
+              无对应类型
+
+
+结果：
+
+Book(Title, ISBN, Edition, DateOfPublication, Price, Description, Publisher_id)
+PK(ISBN)
+FK(Publisher_id) -> Publisher(Publisher_id)
+	
+Author(AuthorName, Author_id)
+PK(Author_id)
+
+Publisher(Publisher_id, PublisherName, Address)
+PK(Publisher_id)
+AK(PublisherName, Address)
+
+Customer(Customer_id, FirstName,MiddleName,LastName, MailAddress, CreditNumberandExpirationDate, PhoneNumber, EmailAddress)
+PK(Customer_id)
+AK(CreditCardNumberandExpirationDate)
+
+Shipment(ShipmentDate, TrackingNumber, ExpectedDeliveryDate)
+PK(TrackingNumber)
+
+Order(OrderNumber,MailingAddress,MethodOfShipment,DateAndTimeOfOrder,TotalPriceOfTheOrder,Customer_id)
+PK(OrderNumber)
+FK(Customer_id)->Customer(Customer_id)
+
+Promotion(Promotion_id, PercentDiscountPoints, StartDate, EndDate)
+PK(Promotion_id)
+
+Category(CategoryID,CategoryName,ParentCategoryID)
+PK(CategoryID)
+FK(ParentCategoryID)->Category(CategoryID)
+
+BookAuthor(ISBN, Author_id)
+PK(ISBN, Author_id)
+FK(ISBN) -> Book(ISBN)
+FK(Author_id) -> Author(Author_id)
+
+BookCategory(ISBN, CategoryID)
+PK(ISBN, CategoryID)
+FK(ISBN) -> Book(ISBN)
+FK(CategoryID) -> Category(CategoryID)
+
+BookPromotion(ISBN, Promotion_id)
+PK(ISBN, Promotion_id)
+FK(ISBN) -> Book(ISBN)
+FK(Promotion_id) -> Promotion(Promotion_id)
+
+LineItem(OrderNumber, ISBN, TrackingNumber, Quantity, TotalPrice)
+PK(OrderNumber,ISBN)
+FK(ISBN)->Book(ISBN)
+FK(OrderNumber)->Order(OrderNumber)
+FK(TrackingNumber)->Shipment(TrackingNumber,Quantity, TotalPrice))
+
+Duration(Promotion_id,StartDate,EndDate)
+PK(Promotion_id,StartDate,EndDate)
+FK(Promotion_id)->Promotion(Promotion_id)
