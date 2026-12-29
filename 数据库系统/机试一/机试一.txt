@@ -1,0 +1,76 @@
+--1
+--(1)
+select A
+from R;
+--(2)
+select *
+from R
+where B = 13;
+--(3)
+select A,B
+from R join S
+on R.C=S.D;
+
+--2
+--(1)
+ename	 project	         dept
+
+Kasper	 Spreadsheet	 Admin
+Mohan	 Spreadsheet	 Admin
+Lin	         Forecast	         Admin
+Lin	         Spreadsheet	 Admin
+--(2)
+并操作要求列数相同，列类型兼容，r和s列数不同，不能取并集
+--(3)
+结果为空，因为而二者在dept上的投影都只有Accounting和Admin，因此没有r的dept包含但s的dept不包含的值，所以二者做差的结果为空
+
+--3
+--(1)
+select pno
+from part
+where unitprice >= 10 and unitprice <= 25;
+--(2)
+select part.pno,part.pname,sum(invoice.qty),sum(invoice.billedprice)
+from part join invoice
+on part.pno = invoice.pno
+where invoice.ono in 
+	(select ono
+	from orders
+	where year(received) = 1998)
+group by part.pno,part.pname
+order by sum(billedprice) asc;
+--(3)
+select pname
+from part
+where pno not in
+	(select pno
+	from invoice join orders
+	on invoice.ono = orders.ono
+	where year(orders.received) = 1998);
+
+--4
+create table DEPARTMENT
+(
+ 	dept_name                    dept_name_dom not null unique,
+ 	mgrid                            id_dom,                          
+	budget                          budget_dom,    
+	primary key(dept_name)
+);
+
+create table EMPLOYEE
+(
+	id                             id_dom not null unique,
+	name                       name_dom,
+	salary                       salary_dom,
+	dept_name               dept_name_dom not null ,
+	primary key(id)
+);
+
+alter table DEPARTMENT
+add constraint fk_mgrid_id
+foreign key (mgrid) references employee(id);
+
+alter table EMPLOYEE
+add constraint fk_dept_name
+foreign key (dept_name) references department(dept_name);
+

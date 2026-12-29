@@ -1,0 +1,391 @@
+一、
+1.	Build and populate these tables using the instructions for setting up the real estate database.
+①创建表
+--drop table customer_lot;
+--drop table customer;
+--drop table lot;
+
+ create table customer(
+ customer_id integer,
+ customer_first_name varchar(100),
+ customer_last_name varchar(100));
+
+ create table lot(
+ lot_id integer,
+ lot_description varchar(100),
+ lot_size float,
+ lot_district integer,
+ lot_value float,
+ lot_street_address varchar(100));
+
+ create table customer_lot(
+ customer_id integer,
+ lot_id integer);
+
+②导入数据：
+copy lot from 'E:\\pgdata\\lot.out';
+copy customer from 'E:\\pgdata\\customer.out'; 
+copy customer_lot from 'E:\\pgdata\\customer_lot.out';
+查询结果：
+COPY 249999
+
+耗时1 秒 12 毫秒 成功返回查询。
+
+2.	Analyze the storage characteristics of the tables when stored in the database. You are to submit the most accurate estimate of the number of tuples for each table and the number of disk pages that are used to store each table. Submit the code necessary to gather this information as well as the output of these queries. What do you calculate as the blocking factor for each table? 
+select relname,reltuples,relpages
+from pg_class
+where relname = 'lot';
+查询结果：
+relname	reltuples	relpages
+lot	     	249999	 2712
+
+lot块因子：249999/2712=92
+
+select relname, reltuples, relpages 
+from pg_class
+where relname='customer';
+查询结果：
+relname	reltuples	relpages
+customer	249999	1504
+
+customer块因子：249999/1504=166
+
+select relname, reltuples, relpages 
+from pg_class 
+where relname='customer_lot';
+查询结果：
+relname	        reltuples	relpages
+customer lot	249999	1168
+
+customer_lot块因子：249999/1168=214
+
+3.	Analyze the run time characteristics of each query given above. Report both PostgreSQL's estimate and the actual total cost expressed in the number of disk accesses and the amount of time that each query takes to run. Submit the code necessary for gathering this data. 
+①
+explain analyze
+select lot_id
+from lot
+where lot_size between 300 and 15000;
+输出结果:
+"QUERY PLAN"
+"Seq Scan on lot  (cost=0.00..6461.98 rows=148295 width=4) (actual time=0.008..12.177 rows=147220 loops=1)"
+"  Filter: ((lot_size >= '300'::double precision) AND (lot_size <= '15000'::double precision))"
+"  Rows Removed by Filter: 102779"
+"Planning Time: 0.047 ms"
+"Execution Time: 13.838 ms"。
+②
+explain analyze
+select lot_id 
+from lot 
+where lot_value between 3000 and 15000;
+输出结果：
+"QUERY PLAN"
+"Gather  (cost=1000.00..6219.57 rows=3017 width=4) (actual time=0.250..88.815 rows=3045 loops=1)"
+"  Workers Planned: 1"
+"  Workers Launched: 1"
+"  ->  Parallel Seq Scan on lot  (cost=0.00..4917.87 rows=1775 width=4) (actual time=0.005..5.550 rows=1522 loops=2)"
+"        Filter: ((lot_value >= '3000'::double precision) AND (lot_value <= '15000'::double precision))"
+"        Rows Removed by Filter: 123477"
+"Planning Time: 0.048 ms"
+"Execution Time: 88.863 ms"
+③
+explain analyze 
+select * 
+from customer 
+where customer_id=12;
+输出结果：
+"QUERY PLAN"
+"Gather  (cost=1000.00..4342.33 rows=1 width=16) (actual time=0.172..71.203 rows=1 loops=1)"
+"  Workers Planned: 1"
+"  Workers Launched: 1"
+"  ->  Parallel Seq Scan on customer  (cost=0.00..3342.23 rows=1 width=16) (actual time=0.003..3.137 rows=0 loops=2)"
+"        Filter: (customer_id = 12)"
+"        Rows Removed by Filter: 124999"
+"Planning Time: 0.042 ms"
+"Execution Time: 71.219 ms"
+④
+explain analyze 
+insert into customer 
+values (250001, 'Vince', 'Smith' );
+输出结果：
+"QUERY PLAN"
+"Insert on customer  (cost=0.00..0.01 rows=0 width=0) (actual time=0.164..0.165 rows=0 loops=1)"
+"  ->  Result  (cost=0.00..0.01 rows=1 width=440) (actual time=0.000..0.001 rows=1 loops=1)"
+"Planning Time: 0.018 ms"
+"Execution Time: 0.173 ms"
+⑤
+explain analyze 
+delete from customer 
+where customer_id='250001'; 
+输出结果：
+"QUERY PLAN"
+"Delete on customer  (cost=0.00..4628.99 rows=0 width=0) (actual time=6.264..6.264 rows=0 loops=1)"
+"  ->  Seq Scan on customer  (cost=0.00..4628.99 rows=1 width=6) (actual time=6.236..6.249 rows=1 loops=1)"
+"        Filter: (customer_id = 250001)"
+"        Rows Removed by Filter: 249999"
+"Planning Time: 0.054 ms"
+"Execution Time: 7.838 ms"
+⑥
+explain analyze 
+update customer 
+set customer_first_name='Vinny' 
+where customer_id='249001';
+输出结果： 
+"QUERY PLAN"
+"Update on customer  (cost=0.00..4628.99 rows=0 width=0) (actual time=7.164..7.164 rows=0 loops=1)"
+"  ->  Seq Scan on customer  (cost=0.00..4628.99 rows=1 width=224) (actual time=7.095..7.133 rows=1 loops=1)"
+"        Filter: (customer_id = 249001)"
+"        Rows Removed by Filter: 249998"
+"Planning Time: 0.061 ms"
+"Execution Time: 7.176 ms"
+⑦
+explain analyze 
+select avg(lot_size) 
+from lot; 
+输出结果：
+"QUERY PLAN"
+"Finalize Aggregate  (cost=5550.34..5550.35 rows=1 width=8) (actual time=52.716..78.382 rows=1 loops=1)"
+"  ->  Gather  (cost=5550.23..5550.34 rows=1 width=32) (actual time=17.098..78.363 rows=2 loops=1)"
+"        Workers Planned: 1"
+"        Workers Launched: 1"
+"        ->  Partial Aggregate  (cost=4550.23..4550.24 rows=1 width=32) (actual time=8.481..8.481 rows=1 loops=2)"
+"              ->  Parallel Seq Scan on lot  (cost=0.00..4182.58 rows=147058 width=8) (actual time=0.002..3.200 rows=125000 loops=2)"
+"Planning Time: 0.062 ms"
+"Execution Time: 78.411 ms"
+
+4.	For each query above, suggest an index, if applicable, to improve performance. To answer this question completely, you must state what columns you are indexing and what index you will use. You must fully defend your choice with a complete explanation. If an index is not appropriate for a query, clearly state why. Note that you may only use indexes supported in PostgreSQL, e.g. hash or b-tree. You may also use clustering. 
+①选择大小在特定范围内的所有lot_id
+索引： lot_size（B-Tree）
+原因： 查询1涉及到对lot_size范围的查询，使用B-Tree索引可以加快范围扫描的速度。
+
+②选择价值在特定范围内的所有lot_id
+索引： lot_value（B-Tree）
+原因： 查询2同样涉及到对lot_value范围的查询，使用B-Tree索引可以优化这类查询。
+
+③选择特定顾客的所有信息
+索引： customer_id（Hash）
+原因： 查询3是根据customer_id进行查询，哈希索引可以在查找特定记录时提供非常快的性能。
+
+④插入新的顾客或地块数据
+索引： 不使用索引
+原因： 插入操作通常不需要索引，因为索引会增加写入成本，可能会降低插入性能。
+
+⑤删除顾客或地块数据
+索引： customer_id（Hash）或lot_id（Hash）
+原因： 删除操作通常针对特定记录，哈希索引可以快速定位到要删除的记录。
+
+⑥更新顾客或地块数据
+索引： customer_id（Hash）或lot_id（Hash）
+原因： 更新操作通常也是针对特定记录，哈希索引可以加速这种操作。
+
+⑦选择所有地块的平均大小
+索引： 不使用索引
+原因： 聚合函数如AVG()通常不需要索引，因为它们会遍历整个表以计算结果。
+
+5.	Implement the indexes that you proposed in the previous step and analyze the run-time performance of the same queries that you ran in step three. Submit a table showing the number of estimated and actual total cost expressed in the number of disk page accesses and query run times after the index was used. Also compute the percentage increase or decrease in performance (based on run time) that results from indexing the tables. If no performance benefit was gained from the index, you must explain why. 
+创建索引：
+create index customer_id_index on customer using hash(customer_id);
+create index lot_id_index on lot using hash(lot_id);
+create index lot_value_index on lot using btree(lot_value);
+create index lot_size_index on lot using btree(lot_size);
+输出结果：
+CREATE INDEX
+
+耗时1 秒 867 毫秒 成功返回查询。
+查询步骤三内容
+①
+explain analyze
+select lot_id
+from lot
+where lot_size between 300 and 15000;
+输出结果：
+"QUERY PLAN"
+"Seq Scan on lot  (cost=0.00..6461.98 rows=148295 width=4) (actual time=0.005..12.058 rows=147220 loops=1)"
+"  Filter: ((lot_size >= '300'::double precision) AND (lot_size <= '15000'::double precision))"
+"  Rows Removed by Filter: 102779"
+"Planning Time: 0.358 ms"
+"Execution Time: 13.739 ms"
+②
+explain analyze
+select lot_id 
+from lot 
+where lot_value between 3000 and 15000;
+输出结果：
+"QUERY PLAN"
+"Bitmap Heap Scan on lot  (cost=67.21..2948.67 rows=3004 width=4) (actual time=0.398..1.537 rows=3045 loops=1)"
+"  Recheck Cond: ((lot_value >= '3000'::double precision) AND (lot_value <= '15000'::double precision))"
+"  Heap Blocks: exact=1826"
+"  ->  Bitmap Index Scan on lot_value_index  (cost=0.00..66.46 rows=3004 width=0) (actual time=0.270..0.270 rows=3045 loops=1)"
+"        Index Cond: ((lot_value >= '3000'::double precision) AND (lot_value <= '15000'::double precision))"
+"Planning Time: 0.196 ms"
+"Execution Time: 1.622 ms"
+③
+explain analyze 
+select * 
+from customer 
+where customer_id=12;
+输出结果：
+"QUERY PLAN"
+"Index Scan using customer_id_index on customer  (cost=0.00..8.02 rows=1 width=16) (actual time=0.013..0.013 rows=1 loops=1)"
+"  Index Cond: (customer_id = 12)"
+"Planning Time: 0.215 ms"
+"Execution Time: 0.021 ms"
+④
+explain analyze 
+insert into customer 
+values (250001, 'Vince', 'Smith' );
+输出结果：
+"QUERY PLAN"
+"Insert on customer  (cost=0.00..0.01 rows=0 width=0) (actual time=0.128..0.128 rows=0 loops=1)"
+"  ->  Result  (cost=0.00..0.01 rows=1 width=440) (actual time=0.000..0.000 rows=1 loops=1)"
+"Planning Time: 0.017 ms"
+"Execution Time: 0.135 ms"
+⑤
+explain analyze 
+delete from customer 
+where customer_id='250001'; 
+输出结果：
+"QUERY PLAN"
+"Delete on customer  (cost=0.00..8.02 rows=0 width=0) (actual time=0.017..0.017 rows=0 loops=1)"
+"  ->  Index Scan using customer_id_index on customer  (cost=0.00..8.02 rows=1 width=6) (actual time=0.010..0.010 rows=1 loops=1)"
+"        Index Cond: (customer_id = 250001)"
+"Planning Time: 0.049 ms"
+"Execution Time: 0.018 ms"
+⑥
+explain analyze 
+update customer 
+set customer_first_name='Vinny' 
+where customer_id='249001';
+输出结果：
+"QUERY PLAN"
+"  ->  Index Scan using customer_id_index on customer  (cost=0.00..8.02 rows=1 width=224) (actual time=0.021..0.022 rows=1 loops=1)"
+"        Index Cond: (customer_id = 249001)"
+"Planning Time: 0.075 ms"
+"Execution Time: 0.057 ms"
+⑦
+explain analyze 
+select avg(lot_size) 
+from lot; 
+输出结果：
+"QUERY PLAN"
+"Finalize Aggregate  (cost=5550.34..5550.35 rows=1 width=8) (actual time=47.789..50.701 rows=1 loops=1)"
+"  ->  Gather  (cost=5550.23..5550.34 rows=1 width=32) (actual time=18.676..50.687 rows=2 loops=1)"
+"        Workers Planned: 1"
+"        Workers Launched: 1"
+"        ->  Partial Aggregate  (cost=4550.23..4550.24 rows=1 width=32) (actual time=9.151..9.151 rows=1 loops=2)"
+"              ->  Parallel Seq Scan on lot  (cost=0.00..4182.58 rows=147058 width=8) (actual time=0.004..3.474 rows=125000 loops=2)"
+"Planning Time: 0.128 ms"
+"Execution Time: 50.743 ms"
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                         |                                        Without Index					     |			                            With Index		         			 |		     Performance Improvement          |
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Query Number| Estimated Disk Accesses	| Actual Disk Accesses | Actual Run Time | Estimated Disk Accesses | Actual Disk Accesses | Actual Run Time	 |                                                                      |  
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+1                       |          0.00..6461.98         |      0.008..12.177       |     13.838 ms      |         0.00..6461.98          |       0.005..12.058       |        13.739 ms          |                                0.72%                            |        
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------	 	 	 	 
+2	 	 	 |        1000.00..6219.57     |        0.250..88.815	  |     88.863 ms	     |       67.21..2948.67          |     0.398..1.537	       |         1.622 ms           |                                98.17%                           |
+ ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------	 	 	 
+3	 	 	 |     1000.00..4342.33        |         0.172..71.203	  |     71.219 ms	     |           0.00..8.02             |          0.013..0.013       |          0.021 ms         |       			99.97%				 |
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------	 	 	 
+4	 	 	 |           0.00..0.01             |        0.164..0.165       |       0.173 ms	     | 	          0.00..0.01	    |         0.128..0.128        |          0.135 ms         |                               21.97%     	                 |       
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------	 	 	 
+5	 	 	 |        0.00..4628.99          |        6.264..6.264       |      	 7.838 ms       |            0.00..8.02           |         0.017..0.017         |          0.018 ms         |                              99.77%                             |                                                                  
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- 	 	 
+6	 	 	 |        0.00..4628.99          |        7.164..7.164       |  	 7.176 ms      | 	          0.00..8.02	    |       0.021..0.022           |         0.057 ms          |                            99.20%                                |      
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------	 	 	 
+7	 	 	 |     5550.34..5550.35       |     52.716..78.382	 |       78.411 ms     |      5550.34..5550.35	    |      47.789..50.701        |        50.743 ms          |                             35.30%                              |       
+ ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------	 	 	 
+
+6.	Given the data that you have now obtained, which queries do index structures slow down and which do they speed up? If query types 1, 2 and 3 are common (occurring 75% of the time) and types 4 is uncommon (occurring 25% of the time), does the increase in performance for some queries outweigh the decreases of others? How would your opinion change if the ratio were closer to 50% for queries 1, 2, and 3, and 50% for type 4?
+查询1性能没有明显提高，其余查询性能都有所提高
+如果DB经过分析发现使用索引可能增加检索时间或者没有明显性能提高，那么DBMS将不会采用索引
+总的来说，采用索引是有优势的，但具体的使用与否，由DBMS决定
+如果1，2，3很常见，查询性能提升超过其他性能下降，使用
+如果1，2，3和4相近，查询性能提升不一定超过下降，不使用
+
+二.
+You are designing a database to store sensor records for a research study. For the first year, the database will mostly be populated via insert statements gathered from these sensors. After the first year, the database will mainly be queried for data via select statements. You must decide whether to index the database initially or wait until after the first year. From what you have witnessed, would you initially index the table or wait until after the first year? Explain.
+	索引会增加写入操作的复杂度，可能会略微降低插入性能。在设计数据库时，是否立即索引表取决于数据库的具体使用情况、传感器数据的特性以及查询模式。如果在第一年中，插入操作远远多于查询操作，那么可能会考虑延迟索引的创建，直到查询需求变得更多。
+	然而，如果传感器数据具有高度重复的值，或者预计在未来会有频繁的基于特定键的查询，那么提前创建索引可能会提高查询效率。
+
+三.
+You now understand why the query performance is suffering. Even though there is an index on gender, it appears as though it is not being used. You issue a query to count the number of males and females in the table. You find that the distribution is almost exactly 50% males and 50% females. Explain why the index is not being used. Will clustering the patient_gender index help performance? Please explain.
+	性别列几乎均匀地分布了50%的男性患者和50%的女性患者。由于查询优化器可能会选择成本最低的执行计划，它可能会选择全表扫描，因为索引扫描对于这种均匀分布的数据可能不会提供太多的性能优势。
+	有帮助，聚簇索引可以使得具有相同索引键的行在磁盘上物理靠近，这样可以在查询时减少磁盘I/O操作，从而提高查询性能。在这个例子中，如果性别列是聚簇索引，那么表中的女性患者记录会物理上靠近，这样在执行性别为'f'的查询时，可以更快地定位到相关记录，减少需要读取的磁盘块数量，从而提高查询性能。
+四.
+Recall that PostgreSQL stores statistics about tables in the system table called pg_class. The query planner accesses this table for every query. These statistics may only be updated using the analyze command. If the analyze command is not run often, the statistics in this table may not be accurate and the query planner may make poor decisions which can degrade system performance. Another strategy is for the query planner to generate these statistics for each query (including selects, inserts, updates, and deletes). This approach would allow the query planner to have the most up-to-date statistics possible. Why doesn't PostgreSQL do this? 
+	实时生成统计信息会导致每次查询的处理时间增加，尤其是在高并发的查询场景中，这会使得查询响应时间变慢，从而影响整体性能。另外，由于每次查询的统计信息可能存在差异，查询规划器无法保证在不同的查询之间保持一致的统计数据，这会导致难以预测和解释系统的行为。此外，为每个查询生成统计信息也会增加维护成本，包括管理和维护这些统计信息的时间以及额外的系统资源占用。因此，尽管实时生成统计信息可能会提供最新的数据，但这种方式会带来显著的性能开销和维护问题，所以 PostgreSQL 没有采用这种方式。相反，它通过定期运行 analyze 命令来更新统计信息，以保持性能和准确性的平衡。
+
+ps.查询代码
+--drop table customer_lot;
+--drop table customer;
+--drop table lot;
+
+create table customer(
+ customer_id integer,
+ customer_first_name varchar(100),
+ customer_last_name varchar(100));
+
+ create table lot(
+ lot_id integer,
+ lot_description varchar(100),
+ lot_size float,
+ lot_district integer,
+ lot_value float,
+ lot_street_address varchar(100));
+
+ create table customer_lot(
+ customer_id integer,
+ lot_id integer) ;
+ 
+copy lot from 'E:\\pgdata\\lot.out';
+copy customer from 'E:\\pgdata\\customer.out'; 
+copy customer_lot from 'E:\\pgdata\\customer_lot.out';
+
+select relname,reltuples,relpages
+from pg_class
+where relname = 'lot';
+
+select relname, reltuples, relpages 
+from pg_class 
+where relname='customer_lot';
+
+explain analyze
+select lot_id
+from lot
+where lot_size between 300 and 15000;
+
+explain analyze
+select lot_id 
+from lot 
+where lot_value between 3000 and 15000;
+
+explain analyze 
+select * 
+from customer 
+where customer_id=12;
+
+explain analyze 
+insert into customer 
+values (250001, 'Vince', 'Smith' );
+
+explain analyze 
+delete from customer 
+where customer_id='250001'; 
+
+explain analyze 
+update customer 
+set customer_first_name='Vinny' 
+where customer_id='249001';
+
+explain analyze 
+select avg(lot_size) 
+from lot; 
+
+create index customer_id_index on customer using hash(customer_id);
+create index lot_id_index on lot using hash(lot_id);
+create index lot_value_index on lot using btree(lot_value);
+create index lot_size_index on lot using btree(lot_size);
+drop index customer_id_index;
+drop index lot_id_index;
+drop index lot_value_index;
+drop index lot_size_index

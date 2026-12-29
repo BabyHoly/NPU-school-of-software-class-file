@@ -1,0 +1,41 @@
+1.主键:
+
+实体SHIPMENT的主键是TrackingNum。
+
+2.函数依赖:
+FD1:TrackingNum → EmpID OrderNo ShippedDate EmpName ShipToAddr
+FD2:EmpID → EmpName
+FD3:OrderNo → ShipToAddr
+
+3.更新异常:
+
+引用更新异常：在关系中，OrderNo决定ShipToAddr，因此在Order关系中，OrderNo为主键，有一个OrderNo和ShipToAddr的关系，在SHIPMENT关系中，如果对它们进行修改，没有在Order中进行相应修改，就会导致数据不一致。
+
+分解更新异常：一个订单可以有多个运单，因此将订单信息存储多次，所以ShipToAddr修改要对所有相同订单的进行修改。一个EmpID对应一个EmpName，在修改EmpName时，如果只对部分进行修改，信息会不一致。
+
+4.当前关系形式:
+
+当前关系处于第二范式（2NF）。原因是在一个关系中，没有多值属性，满足第一范式（1NF）。非主属性不存在对主属性的部分依赖，并且所有主键属性是相互独立的。但是存在非主属性对主属性的传递依赖，EmpID → EmpName，OrderNo → ShipToAddr，不满足第三范式（3NF）
+
+5.规范化过程:
+
+（1）将原表进一步划分成多个表，将传递依赖与主属性的非主属性单独构成新表，在原表中保留外键。
+先判断哪些属性是对主属性的传递依赖：FD2和FD3中EmpName，ShipToAddr依赖于EmpID和OrderNo，它们又依赖于TrackingNum，因此是传递依赖。
+消除FD2的传递依赖，将EmpID和EmpName分离出去构成一个新表Employee，并在Shipment中保留外键EmpID.
+消除FD3的传递依赖，将OrderNo和ShipToAddr分离出去构成一个新表Order，并在Shipment中保留外键OrderNo.
+删除EmpName和ShipToAddr
+Shipment中保留其他属性
+消除了原表中的传递依赖
+
+（2）①Shipment（EmpID，OrderNo，TrackingNum，ShippedDate）
+	 主键：TrackingNum
+	 外键：EmpID和OrderNo
+	 FD:TrackingNum -> EmpID,EmpName,ShippedDate
+	②Employee（EmpID，EmpName）
+	 主键：EmpID
+ 	 FD：EmpID -> EmpName
+	③Order（OrderNo，ShipToAddr）
+	 主键：OrderNo
+	 FD：OrderNo -> ShipToAddr
+
+（3）经过将属性从原表中分离，消除了非主属性对主属性的传递依赖。现在属于3NF
