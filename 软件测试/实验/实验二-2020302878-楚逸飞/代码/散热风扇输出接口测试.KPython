@@ -1,0 +1,48 @@
+# 设定温度为10
+def Main():
+      seekresult=CH_232_温度传感器.Clear()
+      seekresult=CH_232_散热风扇.Clear()
+      # 写入初始状态，保证风扇不转动
+      for i in [8, 8, 8]:
+            Protocol_温度传感器.温度值.Value = i
+            bool=Protocol_温度传感器.Write()
+            API.Common.Timer.Normal.Sleep(100)
+      # 散热风扇阻塞获取数据包
+      Protocol_散热风扇.BlockRead()
+      if Protocol_散热风扇.包头.Value != 0xFFFA:
+            print "包头错误，错误的包头为: %x" % Protocol_温度传感器.包头.Value
+      if Protocol_散热风扇.数据类型1.Value != 0x02:
+            print "数据类型1错误，错误的数据类型为: %x" % Protocol_散热风扇.数据类型1.Value
+      if Protocol_散热风扇.数据类型2.Value != 0x22:
+            print "数据类型2错误，错误的数据类型为: %x" % Protocol_散热风扇.数据类型2.Value
+      if Protocol_散热风扇.数据长度.Value != 1:
+            print "数据长度错误，错误的数据长度为: %d" % Protocol_散热风扇.数据长度.Value
+      if Protocol_散热风扇.检验.Checked != True:
+            print "检验和错误，错误的检验值为: %x" % Protocol_散热风扇.检验.Value
+      if Protocol_温度传感器.包尾.Value != 0x0F:
+             print "包尾错误，错误的包尾为: %x" % Protocol_散热风扇.包尾.Value
+         
+      print "---------------------------------------------------------------------------------"
+      # 写入初始状态，保证散热风扇工作，来判断数据包是否正确
+      seekresult=CH_232_散热风扇.Clear()
+      for i in [15, 15, 15]:
+           Protocol_温度传感器.温度值.Value = i
+           bool=Protocol_温度传感器.Write()
+           API.Common.Timer.Normal.Sleep(100)
+      Protocol_散热风扇.BlockRead()
+      if Protocol_散热风扇.包头.Value != 0xFFFA:
+            print "包头错误，错误的包头为: %x" % Protocol_温度传感器.包头.Value
+      if Protocol_散热风扇.数据类型1.Value != 0x02:
+            print "数据类型1错误，错误的数据类型为: %x" % Protocol_散热风扇.数据类型1.Value
+      if Protocol_散热风扇.数据类型2.Value != 0x22:
+            print "数据类型2错误，错误的数据类型为: %x" % Protocol_散热风扇.数据类型2.Value
+      if Protocol_散热风扇.数据长度.Value != 1:
+            print "数据长度错误，错误的数据长度为: %d" % Protocol_散热风扇.数据长度.Value
+      if Protocol_散热风扇.检验.Checked != True:
+            print "检验和错误，错误的检验值为: %x" % Protocol_散热风扇.检验.Value
+      if Protocol_温度传感器.包尾.Value != 0x0F:
+             print "包尾错误，错误的包尾为: %x" % Protocol_散热风扇.包尾.Value
+             
+Main()
+
+

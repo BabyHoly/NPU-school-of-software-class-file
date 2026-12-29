@@ -1,0 +1,62 @@
+
+import math
+import Manu
+def VK(t, td, e1, e2):
+      # t: 当前温度
+      # td: 设定温度
+      Dp = 0.05
+      Di = 0.1
+      Dd = 0.1
+      e = td - t;
+      
+      result = Dp * ( e - e1 ) + Di * e + Dd * (e - 2*e1 + e2)
+      return result
+      
+def Test(arg,exp):
+      global e1 # 上一次的温度， 设定温度-当前温度
+      global e2 # 上上次的温度
+      global V1 # 当前时刻的输出电压值
+      
+      # 通道清理
+      seekresult = CH_232_加热棒.Clear()
+      seekresult = CH_232_温度传感器.Clear()
+      
+      # 给温度采集器赋值， 当前温度
+      Protocol_温度传感器.温度值.Value = arg[2]
+      bool = Protocol_温度传感器.Write()
+      API.Common.Timer.Normal.Sleep(1000)
+      
+      # arg[0]  序号
+      # arg[1] 设定温度
+      # arg[2] 当前温度
+      
+      #第一次
+      if arg[0] == 1:
+            e1 = arg[1] - arg[2]
+      #第二次
+      if arg[0] == 2:
+            e2 = arg[1] - arg[2]
+            Protocol_加热棒.BlockRead()
+            V1 = Protocol_加热棒.加热棒输出电压.Value
+      #三次以上
+      if arg[0] > 2:
+            V = VK(arg[2], arg[1], e1, e2) + V1
+            print V1
+            show = []
+            str = "设定温度为：%d，室温为：%f" % (arg[1], arg[2])
+            show.append(str)
+            str = "预期电压为：%f" % (V)
+            show.append(str)
+            show.append("界面电压显示是否正确？")
+            passed = Manu.Check(show)
+            
+            e2 = e1
+            e1 = arg[1] - arg[2]
+            Protocol_加热棒.BlockRead()
+            V1 = Protocol_加热棒.加热棒输出电压.Value
+
+
+## Standard_Test:标准测试的方法入口，使用【测试数据】表循环调用Test方法
+Standard_Test(Test)
+
+

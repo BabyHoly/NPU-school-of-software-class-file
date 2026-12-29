@@ -1,0 +1,55 @@
+# coding:utf-8
+#设定温度为10℃，初始恒温箱外部温度值为3℃
+def Main():
+      print 'Hello world'
+      import time
+      Tc = 10    #设定温度
+      T0 = 0      #初始恒温箱外部温度值
+      
+      T = T0
+      n = 0
+      Fs = 0
+      Va = 0   #上一次的输出电压
+      time0 = time.time()
+      while 1:
+            seekresult=CH_232_温度传感器.Clear()
+            seekresult=CH_232_加热棒.Clear()
+            seekresult=CH_232_散热风扇.Clear()           
+            Protocol_温度传感器.温度值.Value = T
+            bool=Protocol_温度传感器.Write()
+            Protocol_加热棒.BlockRead()
+            Protocol_散热风扇.BlockRead()
+            V = Protocol_加热棒.加热棒输出电压.Value
+            if V<0:
+                V=0
+            # 计算加热棒的加热量
+            Qi = V*V *0.2
+            if Protocol_散热风扇.操作指令.Value == 1:       #风扇打开
+                  Fs =2
+            elif Protocol_散热风扇.操作指令.Value == 0:       #风扇关闭
+                  Fs = 0
+            # 计算散热风扇的散热量
+            Qo = 0.1*(T - T0) + Fs
+            #Qo = Fs
+            # 温度的变化量
+            T = T+(Qi-Qo)      #下次输出温度值
+            if abs(T - Tc) < 0.5:
+                  n=n+1
+            else:
+                 n=0
+            # 当超过10次时
+            if n >=10:
+                  time1 = time.time()
+                  print '稳定时间为%d'%(time1-time0)
+                  if time1-time0 <=60:
+                        print '温控稳定时间性能测试合格'
+                  break
+            # 当始终不能达到十次
+            time2 = time.time()
+            # 超时
+            if time2-time0>60:
+                  print '温控稳定时间性能测试不合格'
+                  break
+            API.Common.Timer.Normal.Sleep(1000)
+      
+Main()

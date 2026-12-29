@@ -1,0 +1,30 @@
+# coding:utf-8
+############标准测试模板#######################
+## Test:测试数据执行函数体，【测试数据】每一行数据调用一次Test
+## arg:输入参数
+## exp：预期输出
+import Manu
+def Test(arg,exp):
+      # 写入数据前，先清理通道
+      seekresult = CH_232_温度传感器.Clear()
+      seekresult = CH_232_散热风扇.Clear()
+      
+      # 写入第一次温度
+      Protocol_温度传感器.温度值.Value = arg[1]
+      bool = bool=Protocol_温度传感器.Write()
+      API.Common.Timer.Normal.Sleep(500)
+      
+      #确保控制散热风扇的指令能够正常发出去
+      Protocol_散热风扇.BlockRead()  
+      if Protocol_散热风扇.操作指令.Value:
+            v='开'
+      else:
+            v='关'
+      str = '第%d次期望散热风扇输出值：%s' % (arg[0], exp[0])
+      val = '实际输出值：%s'%(v)
+      show = [str,val]
+      Manu.Check(show)
+      
+Standard_Test(Test)
+
+

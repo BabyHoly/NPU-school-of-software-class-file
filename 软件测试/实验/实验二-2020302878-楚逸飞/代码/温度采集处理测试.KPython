@@ -1,0 +1,25 @@
+# coding:utf-8
+############标准测试模板#######################
+## Test:测试数据执行函数体，【测试数据】每一行数据调用一次Test
+## arg:输入参数
+## exp：预期输出
+import Manu 
+def Test(arg,exp):
+      Protocol_温度传感器.温度值.Value=arg[1]
+      bool=Protocol_温度传感器.Write()
+      #API.Common.Timer.Normal.Sleep(1000)
+      
+      show=[]
+      str0="序号："+str(arg[0])
+      str1="设定温度："+str(arg[1])
+      str2="预期温度："+str(exp[0])
+      show.append(str0)
+      show.append(str1)
+      show.append(str2)
+      #弹出对话框
+      Manu.Check(show)
+
+
+## Standard_Test:标准测试的方法入口，使用【测试数据】表循环调用Test方法
+Standard_Test(Test)
+
