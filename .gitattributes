@@ -7,15 +7,15 @@
 "/文献检索与论文写作/yolov8x.pt" filter=lfs diff=lfs merge=lfs -text
 "/新媒体素养/吕昊临-2022302948-软件学院-视频.mp4" filter=lfs diff=lfs merge=lfs -text
 "/计算机图形学/计算机图形学ppt-聂烜.pdf" filter=lfs diff=lfs merge=lfs -text
-"/课程文件/计算机系统基础（实验）/U10M21003.03LAB1讲解.mp4" filter=lfs diff=lfs merge=lfs -text
-"/课程文件/计算机系统基础（实验）/U10M21003.03第二次课.mp4" filter=lfs diff=lfs merge=lfs -text
-"/课程文件/计算机系统基础（实验）/lab4讲解.mp4" filter=lfs diff=lfs merge=lfs -text
-"/课程文件/资料/数字图像处理.zip" filter=lfs diff=lfs merge=lfs -text
-"/课程文件/资料/编译原理.zip" filter=lfs diff=lfs merge=lfs -text
-"/课程文件/资料/计算机图形学.zip" filter=lfs diff=lfs merge=lfs -text
-"/课程文件/资料/计算机图形学/计算机图形学ppt-聂烜(OCR).pdf" filter=lfs diff=lfs merge=lfs -text
-"/课程文件/资料/计算机图形学/计算机图形学ppt-聂烜.pdf" filter=lfs diff=lfs merge=lfs -text
-"/课程文件/资料/软件测试.zip" filter=lfs diff=lfs merge=lfs -text
-"/课程文件/资料/软件测试/实验四：移动应用测试.rar" filter=lfs diff=lfs merge=lfs -text
+"/计算机系统基础（实验）/U10M21003.03LAB1讲解.mp4" filter=lfs diff=lfs merge=lfs -text
+"/计算机系统基础（实验）/U10M21003.03第二次课.mp4" filter=lfs diff=lfs merge=lfs -text
+"/计算机系统基础（实验）/lab4讲解.mp4" filter=lfs diff=lfs merge=lfs -text
+"/资料/数字图像处理.zip" filter=lfs diff=lfs merge=lfs -text
+"/资料/编译原理.zip" filter=lfs diff=lfs merge=lfs -text
+"/资料/计算机图形学.zip" filter=lfs diff=lfs merge=lfs -text
+"/资料/计算机图形学/计算机图形学ppt-聂烜(OCR).pdf" filter=lfs diff=lfs merge=lfs -text
+"/资料/计算机图形学/计算机图形学ppt-聂烜.pdf" filter=lfs diff=lfs merge=lfs -text
+"/资料/软件测试.zip" filter=lfs diff=lfs merge=lfs -text
+"/资料/软件测试/实验四：移动应用测试.rar" filter=lfs diff=lfs merge=lfs -text
 "/软件测试/实验/实验二嵌入式测试.rar" filter=lfs diff=lfs merge=lfs -text
 "/软件测试/实验/嵌入式测试/ETest/ETest/ETest 2019测试大赛版v3.exe" filter=lfs diff=lfs merge=lfs -text
